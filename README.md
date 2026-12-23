@@ -1,0 +1,72 @@
+# NinjaCam · 会议消失术
+
+按 **1** 化作乌鸦，按 **2** 切到绿色代码雨。选好后按 **T** 消失，再按一次回来。
+
+这是我为视频教程整理的 [Vision 3.1.0](https://github.com/adamosmanski/Vision/tree/v3.1.0) 双特效改版。原作由 Adam Osmański 和贡献者开发。两种特效、人像分割、手势识别与虚拟摄像头技术均来自 Vision。本项目提供中文双特效界面、数字键切换、独立设置和本机构建脚本。
+
+## 先拍出第一条
+
+1. 按下方步骤启动。点「视频源」，选择电脑摄像头，按系统提示允许访问。
+2. 点「背景」。第一次可以直接试黑色背景。想让自己原地消失，先固定镜头，离开座位拍一张空房间照片，再导入这张图。人、椅子和阴影越少越好。
+3. 点「特效」，选择乌鸦分身或代码雨消失。等人像轮廓稳定，点击主窗口，再按 **T**。等动画结束再按一次。
+4. 想用手势，在「特效」打开「使用手势触发」，选择剪刀手、张开手掌或竖起拇指。保持约半秒后松开，再做一次即可回来。自定义结印动作可以配合按键拍摄。
+
+| 快捷键 | 效果 |
+| --- | --- |
+| 主键盘 1 | 选中乌鸦分身，原名 Karasu Bunshin |
+| 主键盘 2 | 选中代码雨消失，原名 Jack Out |
+| T | 用选中的效果消失或回来 |
+
+快捷键在应用窗口内使用。只想拍同款时，直接录预览窗口即可。摄像头画面里消失不会退出会议，麦克风也不会自动静音。
+
+## 让豆包工作协助安装
+
+把下面这段发给能访问你本机的助手。若助手只提供云端桌面，请在自己的电脑上完成下面的手动步骤。
+
+> 帮我在本机运行 https://github.com/tutu1233277/NinjaCam 。先读 README 和 start.sh，检查系统、CPU、Git 和 .NET 10 SDK 版本。仅在新的项目文件夹内操作，按对应平台的说明构建。缺少依赖时告诉我官方安装方式。需要管理员权限、摄像头授权或更改系统设置时先停下来让我处理。不要关闭系统安全保护。完成后告诉我应用路径，并指导我测试乌鸦分身和代码雨消失。如果无法操作我的本机，请直接给我手动步骤。
+
+## 自己安装
+
+使用 Git 克隆仓库，或点 GitHub 右上方 **Code → Download ZIP** 并解压。打开终端进入含有 `start.sh` 的文件夹。首次构建需要联网访问 GitHub 和 NuGet，完成后启动器会复用本机构建结果。
+
+### Mac · Apple 芯片，macOS 14 及以上
+
+安装 [微软 .NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) 的 macOS Arm64 版，选择 10.0.403 或更高的 10.0.x 版本。安装 Xcode 命令行工具，其中包含 Git。已有工具可略过。
+
+```bash
+xcode-select --install
+```
+
+安装完成后，在 NinjaCam 目录运行以下命令。也可以双击有执行权限的 `Start.command`。
+
+```bash
+bash start.sh
+```
+
+生成的应用在 `.ninjacam/Vision/artifacts/mac/NinjaCam.app`。这是本地构建和临时签名的版本，未经过 Apple 公证。遇到安全提示请检查来源，勿关闭系统防护。
+
+### Windows 10/11 · x64，实验支持
+
+安装 [Git for Windows](https://git-scm.com/download/win) 和 [.NET 10 SDK x64](https://dotnet.microsoft.com/download/dotnet/10.0)（10.0.403 或更高的 10.0.x 版本）。在项目目录打开 **Git Bash**，运行 `bash start.sh`。生成的程序在 `.ninjacam/Vision/artifacts/NinjaCam/Vision.exe`。尚未在 Windows 实机验证。
+
+## 会议里怎么用
+
+- **Mac** 需要安装 [OBS Studio](https://obsproject.com/) 30 或更高版本，启动一次并按系统提示批准相机扩展。重启 NinjaCam，在会议软件的视频设置中选择 **OBS Virtual Camera**。使用此方式时不要在 OBS 里同时启动虚拟摄像头。
+- **Windows** 本项目只构建程序，不注册虚拟摄像头。如需会议输出，参考 [Vision 官方安装说明](https://github.com/adamosmanski/Vision/tree/v3.1.0) 配置 DirectShow Softcam。也可用 OBS 窗口捕获预览区域，再启用 OBS 的虚拟摄像头。
+- 先在会议软件的设置页检查预览，关闭会议软件自己的背景替换。飞书和腾讯会议的兼容性请以本机测试为准。
+
+## 遇到问题
+
+| 现象 | 可以先做什么 |
+| --- | --- |
+| 按 T 没反应 | 选择一张图片背景，关闭模糊，等模型加载完再点击主窗口 |
+| 画面为空 | 手动选择本机摄像头，检查权限并关闭其他占用摄像头的应用 |
+| 人消失了，椅子也没了 | 换一张同机位、保留椅子的空景背景 |
+| 下载失败 | 检查 GitHub 和 NuGet 是否可访问，保留终端报错，换新目录重试 |
+| 只想编译 | 运行 `bash start.sh --build-only`，不会启动摄像头 |
+
+## 源码和许可
+
+本仓库用 [ninja.patch](ninja.patch) 记录 2026-12-23 的修改，构建时获取上游 [固定提交](https://github.com/adamosmanski/Vision/commit/1c4faacedbb695b5120502fa965aff3370587444)，核对提交号后在项目目录内应用补丁。生成的源代码可在 `.ninjacam/Vision` 检查。项目独立保存 NinjaCam 设置，默认不启动手机接收服务，保留桌面摄像头工作流。上游的手机配对入口不适用于本版。
+
+原项目版权归 Adam Osmański 和各贡献者所有。本改版沿用 [GPL-3.0](LICENSE)，详见[第三方组件说明](THIRD-PARTY-NOTICES.md)。本仓库不分发安装包。若再分发修改后的二进制文件，请一并提供对应完整源代码、构建说明和相关许可证。

@@ -1,0 +1,283 @@
+diff --git a/installer/macos/Info.plist b/installer/macos/Info.plist
+index b7de935..d9b79d6 100644
+--- a/installer/macos/Info.plist
++++ b/installer/macos/Info.plist
+@@ -2,9 +2,9 @@
+ <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+ <plist version="1.0">
+ <dict>
+-    <key>CFBundleName</key><string>Vision</string>
+-    <key>CFBundleDisplayName</key><string>Vision</string>
+-    <key>CFBundleIdentifier</key><string>io.github.adamosmanski.vision</string>
++    <key>CFBundleName</key><string>NinjaCam</string>
++    <key>CFBundleDisplayName</key><string>NinjaCam</string>
++    <key>CFBundleIdentifier</key><string>io.github.tutu1233277.ninjacam</string>
+     <key>CFBundleExecutable</key><string>Vision</string>
+     <key>CFBundleIconFile</key><string>Vision</string>
+     <key>CFBundlePackageType</key><string>APPL</string>
+diff --git a/installer/macos/build-app.sh b/installer/macos/build-app.sh
+index df0dcdb..86c8820 100755
+--- a/installer/macos/build-app.sh
++++ b/installer/macos/build-app.sh
+@@ -9,7 +9,7 @@ APP=$OUT/Vision.app
+ WORK=$(mktemp -d)
+ trap 'rm -rf "$WORK"' EXIT
+ 
+-dotnet publish $PROJECT -c Release -r osx-arm64 --self-contained true -p:DebugType=none -o "$WORK/publish"
++dotnet publish $PROJECT -m:1 -p:UsedAvaloniaProducts= -c Release -r osx-arm64 --self-contained true -p:DebugType=none -o "$WORK/publish"
+ 
+ rm -rf "$APP"
+ mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
+@@ -25,7 +25,10 @@ for size in 16 32 128 256; do
+ done
+ cp "$ICONS/icon_32x32.png" "$ICONS/icon_16x16@2x.png"
+ cp "$ICONS/icon_256x256.png" "$ICONS/icon_128x128@2x.png"
+-iconutil -c icns "$ICONS" -o "$APP/Contents/Resources/Vision.icns"
++if ! iconutil -c icns "$ICONS" -o "$APP/Contents/Resources/Vision.icns"; then
++    echo 'Using the default application icon.'
++    /usr/libexec/PlistBuddy -c 'Delete :CFBundleIconFile' "$APP/Contents/Info.plist"
++fi
+ 
+ codesign --force --deep --sign "${CODESIGN_IDENTITY:--}" "$APP"
+ codesign --verify --deep --strict "$APP"
+diff --git a/src/Vision.Desktop.Avalonia/Views/MainWindow.axaml b/src/Vision.Desktop.Avalonia/Views/MainWindow.axaml
+index 9b6f4ec..376f1db 100644
+--- a/src/Vision.Desktop.Avalonia/Views/MainWindow.axaml
++++ b/src/Vision.Desktop.Avalonia/Views/MainWindow.axaml
+@@ -4,7 +4,7 @@
+         xmlns:loc="using:Vision.Desktop.Avalonia.Localization"
+         x:Class="Vision.Desktop.Avalonia.Views.MainWindow"
+         x:DataType="vm:MainViewModel"
+-        Title="Vision" Width="1100" Height="660"
++        Title="NinjaCam · Vision" Width="1100" Height="660"
+         MinWidth="860" MinHeight="460"
+         Icon="avares://Vision/Assets/appicon.png"
+         Background="{DynamicResource WindowBrush}"
+@@ -30,7 +30,7 @@
+                         <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Spacing="8">
+                             <Image Source="avares://Vision/Assets/appicon.png" Width="20" Height="20" />
+                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+-                                <TextBlock Text="Vision" Foreground="{DynamicResource TextBrush}" FontSize="15" FontWeight="SemiBold"
++                                <TextBlock Text="NinjaCam" Foreground="{DynamicResource TextBrush}" FontSize="15" FontWeight="SemiBold"
+                                            VerticalAlignment="Bottom" />
+                                 <TextBlock Text="{Binding VersionNumber}" Foreground="{DynamicResource MutedTextBrush}" FontSize="12"
+                                            VerticalAlignment="Bottom" Margin="6,0,0,1" />
+diff --git a/src/Vision.Desktop.Avalonia/Views/MainWindow.axaml.cs b/src/Vision.Desktop.Avalonia/Views/MainWindow.axaml.cs
+index 4d53146..cadb56a 100644
+--- a/src/Vision.Desktop.Avalonia/Views/MainWindow.axaml.cs
++++ b/src/Vision.Desktop.Avalonia/Views/MainWindow.axaml.cs
+@@ -181,6 +181,12 @@ public partial class MainWindow : Window
+ 
+     private void OnKeyDown(object? sender, KeyEventArgs e)
+     {
++        if (e.KeyModifiers == KeyModifiers.None && e.Key is Key.D1 or Key.D2)
++        {
++            _viewModel.SelectNinjaEffect(e.Key == Key.D1 ? 1 : 2);
++            e.Handled = true;
++            return;
++        }
+         if (e.Key == Key.T && _viewModel.TeleportCommand.CanExecute(null))
+         {
+             _viewModel.TeleportCommand.Execute(null);
+diff --git a/src/Vision.Desktop.Core/AppPaths.cs b/src/Vision.Desktop.Core/AppPaths.cs
+index e13486e..1dc2386 100644
+--- a/src/Vision.Desktop.Core/AppPaths.cs
++++ b/src/Vision.Desktop.Core/AppPaths.cs
+@@ -20,7 +20,7 @@ public static class AppPaths
+ 
+     public static string BuiltInBackgrounds => Path.Combine(Assets, "Backgrounds");
+ 
+-    public static string UserData => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Vision");
++    public static string UserData => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "NinjaCam");
+ 
+     public static string UserBackgrounds => Path.Combine(UserData, "Backgrounds");
+ 
+diff --git a/src/Vision.Desktop.Core/Effects/Teleport/TeleportStyleCatalog.cs b/src/Vision.Desktop.Core/Effects/Teleport/TeleportStyleCatalog.cs
+index a94f475..fd3b5b8 100644
+--- a/src/Vision.Desktop.Core/Effects/Teleport/TeleportStyleCatalog.cs
++++ b/src/Vision.Desktop.Core/Effects/Teleport/TeleportStyleCatalog.cs
+@@ -7,18 +7,7 @@ public static class TeleportStyleCatalog
+ {
+     public static IReadOnlyList<ITeleportStyle> CreateAll() =>
+     [
+-        new BlinkTeleportStyle(),
+         new CrowTeleportStyle(new ProceduralCrowSprites()),
+-        new LightBeamTeleportStyle(),
+-        new SubstitutionTeleportStyle(),
+-        new VortexTeleportStyle(),
+-        new SmokeBurstTeleportStyle(),
+-        new FlashTeleportStyle(),
+-        new PortalTeleportStyle(),
+-        new LeafSwirlTeleportStyle(),
+-        new ApparitionTeleportStyle(),
+-        new LightningTeleportStyle(),
+-        new SpeedTeleportStyle(),
+         new DigitalRainTeleportStyle(),
+     ];
+ }
+diff --git a/src/Vision.Desktop.Core/Localization/Strings.zh-Hans.resx b/src/Vision.Desktop.Core/Localization/Strings.zh-Hans.resx
+index 86338e5..91f519a 100644
+--- a/src/Vision.Desktop.Core/Localization/Strings.zh-Hans.resx
++++ b/src/Vision.Desktop.Core/Localization/Strings.zh-Hans.resx
+@@ -15,7 +15,7 @@
+   <data name="VirtualCam.Missing" xml:space="preserve"><value>缺少虚拟摄像头 (softcam.dll)</value></data>
+   <data name="VirtualCam.Error" xml:space="preserve"><value>虚拟摄像头: {0}</value></data>
+   <data name="VirtualCam.CreateFailed" xml:space="preserve"><value>Softcam 无法创建摄像头。是否已有其他应用在使用?</value></data>
+-  <data name="Phone.Waiting" xml:space="preserve"><value>正在等待手机</value></data>
++  <data name="Phone.Waiting" xml:space="preserve"><value>请在视频源里选择本机摄像头</value></data>
+   <data name="Phone.WaitingPort" xml:space="preserve"><value>正在等待手机 (端口 {0})</value></data>
+   <data name="Phone.Connected" xml:space="preserve"><value>已连接到 {0}</value></data>
+   <data name="Phone.Disconnected" xml:space="preserve"><value>已断开，正在等待手机</value></data>
+@@ -32,7 +32,7 @@
+   <data name="Camera.InUse" xml:space="preserve"><value>其他应用 (如 Teams) 正在使用摄像头 – 请在该应用中关闭它，并选择“DirectShow Softcam”摄像头</value></data>
+   <data name="Camera.Disconnected" xml:space="preserve"><value>摄像头已断开</value></data>
+   <data name="Stats.Format" xml:space="preserve"><value>{0} FPS{1} · 处理 {2:F0} ms · 背景 {3:F0} ms</value></data>
+-  <data name="Source.Phone" xml:space="preserve"><value>手机 (Wi-Fi)</value></data>
++  <data name="Source.Phone" xml:space="preserve"><value>请选择本机摄像头</value></data>
+   <data name="Sources.SearchFailed" xml:space="preserve"><value>无法搜索摄像头: {0}</value></data>
+   <data name="Sources.None" xml:space="preserve"><value>此电脑上未找到摄像头</value></data>
+   <data name="Sources.One" xml:space="preserve"><value>找到 1 个摄像头</value></data>
+@@ -50,7 +50,7 @@
+   <data name="Backgrounds.ImageReadFailed" xml:space="preserve"><value>无法读取图片: {0}</value></data>
+   <data name="Pipeline.BackgroundFailed" xml:space="preserve"><value>背景替换已停止: {0}</value></data>
+   <data name="Style.Blink" xml:space="preserve"><value>瞬间移动</value></data>
+-  <data name="Style.Crows" xml:space="preserve"><value>乌鸦分身</value></data>
++  <data name="Style.Crows" xml:space="preserve"><value>乌鸦分身  ·  1</value></data>
+   <data name="Style.Beam" xml:space="preserve"><value>Ranger Teleport</value></data>
+   <data name="Style.Substitution" xml:space="preserve"><value>替身术</value></data>
+   <data name="Style.Vortex" xml:space="preserve"><value>神威</value></data>
+@@ -61,7 +61,7 @@
+   <data name="Style.Apparition" xml:space="preserve"><value>幻影显形</value></data>
+   <data name="Style.Lightning" xml:space="preserve"><value>雷神之锤</value></data>
+   <data name="Style.Speed" xml:space="preserve"><value>神速力</value></data>
+-  <data name="Style.Rain" xml:space="preserve"><value>Jack Out</value></data>
++  <data name="Style.Rain" xml:space="preserve"><value>代码雨消失  ·  2</value></data>
+   <data name="Color.Red" xml:space="preserve"><value>红色</value></data>
+   <data name="Color.Blue" xml:space="preserve"><value>蓝色</value></data>
+   <data name="Color.Green" xml:space="preserve"><value>绿色</value></data>
+@@ -78,9 +78,9 @@
+   <data name="Ui.RotateRight" xml:space="preserve"><value>向右旋转</value></data>
+   <data name="Ui.Mirror" xml:space="preserve"><value>镜像</value></data>
+   <data name="Ui.ResetImage" xml:space="preserve"><value>重置画面</value></data>
+-  <data name="Ui.TeleportButton" xml:space="preserve"><value>传送 (T)</value></data>
++  <data name="Ui.TeleportButton" xml:space="preserve"><value>消失 / 回来 (T)</value></data>
+   <data name="Ui.AddBackground" xml:space="preserve"><value>添加背景...</value></data>
+-  <data name="Ui.TeleportInfo" xml:space="preserve"><value>需配合自定义背景使用。快捷键: T。</value></data>
++  <data name="Ui.TeleportInfo" xml:space="preserve"><value>先选摄像头和图片背景。在本窗口按 1 或 2 切换，按 T 消失或回来。</value></data>
+   <data name="Ui.InspiredBy" xml:space="preserve"><value>灵感来源: {0}</value></data>
+   <data name="Ui.BeamColor" xml:space="preserve"><value>光束颜色</value></data>
+   <data name="Ui.GitHub" xml:space="preserve"><value>GitHub 项目</value></data>
+diff --git a/src/Vision.Desktop.Core/Settings/AppSettings.cs b/src/Vision.Desktop.Core/Settings/AppSettings.cs
+index 2af8065..84321db 100644
+--- a/src/Vision.Desktop.Core/Settings/AppSettings.cs
++++ b/src/Vision.Desktop.Core/Settings/AppSettings.cs
+@@ -5,7 +5,7 @@ namespace Vision.Desktop.Core.Settings;
+ 
+ public sealed class AppSettings
+ {
+-    public string? LastBackground { get; set; }
++    public string? LastBackground { get; set; } = Path.Combine(AppPaths.BuiltInBackgrounds, "black.png");
+ 
+     public string? TeleportStyle { get; set; }
+ 
+@@ -31,7 +31,7 @@ public sealed class AppSettings
+ 
+     public bool UseGpu { get; set; } = true;
+ 
+-    public string? Language { get; set; }
++    public string? Language { get; set; } = "zh-Hans";
+ 
+     public string? LastRunVersion { get; set; }
+ 
+@@ -53,7 +53,7 @@ public sealed class AppSettings
+ 
+     public int PanY { get; set; }
+ 
+-    public int UpdateMode { get; set; }
++    public int UpdateMode { get; set; } = 2;
+ 
+     public DateTime? LastUpdateCheck { get; set; }
+ 
+@@ -63,13 +63,13 @@ public sealed class AppSettings
+ 
+     public List<PairedPhone> PairedPhones { get; set; } = [];
+ 
+-    public bool UsbEnabled { get; set; } = true;
++    public bool UsbEnabled { get; set; }
+ 
+     public int Theme { get; set; }
+ 
+     public WindowPlacement? Window { get; set; }
+ 
+-    public string? LastPanel { get; set; }
++    public string? LastPanel { get; set; } = "Teleport";
+ 
+     public static AppSettings Load()
+     {
+diff --git a/src/Vision.Desktop.Core/ViewModels/MainViewModel.cs b/src/Vision.Desktop.Core/ViewModels/MainViewModel.cs
+index a7d847d..14a6d80 100644
+--- a/src/Vision.Desktop.Core/ViewModels/MainViewModel.cs
++++ b/src/Vision.Desktop.Core/ViewModels/MainViewModel.cs
+@@ -475,13 +475,19 @@ public partial class MainViewModel : ObservableObject, IDisposable
+ 
+         CheckUpdated();
+         StartVirtualCamera();
+-        StartPhoneServer();
++        // NinjaCam uses a local camera. Keep phone discovery and USB off.
+         _statsTimer.Change(StatsInterval, StatsInterval);
+         Backgrounds.Load();
+         TeleportStyles.Load();
+         _ = Sources.LoadAsync();
+     }
+ 
++    public void SelectNinjaEffect(int number)
++    {
++        if (number is 1 or 2)
++            TeleportStyles.SelectedItem = TeleportStyles.Items[number - 1];
++    }
++
+     private void StartPhoneServer()
+     {
+         try
+diff --git a/src/Vision.Desktop.Windows/Views/MainWindow.xaml b/src/Vision.Desktop.Windows/Views/MainWindow.xaml
+index 922ece0..818e8a8 100644
+--- a/src/Vision.Desktop.Windows/Views/MainWindow.xaml
++++ b/src/Vision.Desktop.Windows/Views/MainWindow.xaml
+@@ -7,7 +7,7 @@
+         xmlns:loc="clr-namespace:Vision.Desktop.Windows.Localization"
+         mc:Ignorable="d"
+         d:DataContext="{d:DesignInstance vm:WindowsMainViewModel}"
+-        Title="Vision" Width="1100" Height="660"
++        Title="NinjaCam · Vision" Width="1100" Height="660"
+         MinWidth="860" MinHeight="460"
+         Icon="/Assets/appicon.ico"
+         Background="{DynamicResource WindowBrush}">
+@@ -43,7 +43,7 @@
+                 <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
+                     <Image Source="/Assets/appicon.ico" Width="20" Height="20" Margin="0,0,8,0" />
+                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+-                        <TextBlock Text="Vision" Foreground="{DynamicResource TextBrush}" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Bottom" />
++                        <TextBlock Text="NinjaCam" Foreground="{DynamicResource TextBrush}" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Bottom" />
+                         <TextBlock Text="{Binding VersionNumber}" Foreground="{DynamicResource MutedTextBrush}" FontSize="12"
+                                    VerticalAlignment="Bottom" Margin="6,0,0,1" />
+                     </StackPanel>
+diff --git a/src/Vision.Desktop.Windows/Views/MainWindow.xaml.cs b/src/Vision.Desktop.Windows/Views/MainWindow.xaml.cs
+index 39d59a9..a2a1d25 100644
+--- a/src/Vision.Desktop.Windows/Views/MainWindow.xaml.cs
++++ b/src/Vision.Desktop.Windows/Views/MainWindow.xaml.cs
+@@ -23,6 +23,15 @@ public partial class MainWindow : Window
+         InitializeComponent();
+         DataContext = _viewModel;
+         RestorePlacement();
++        PreviewKeyDown += (_, e) =>
++        {
++            if (System.Windows.Input.Keyboard.Modifiers != System.Windows.Input.ModifierKeys.None) return;
++            if (e.Key is System.Windows.Input.Key.D1 or System.Windows.Input.Key.D2)
++            {
++                _viewModel.SelectNinjaEffect(e.Key == System.Windows.Input.Key.D1 ? 1 : 2);
++                e.Handled = true;
++            }
++        };
+ 
+         _tray = new TrayIcon(() => _viewModel.TeleportCommand.CanExecute(null));
+         _tray.ShowRequested += ShowFromTray;
