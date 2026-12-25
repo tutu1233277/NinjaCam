@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# NinjaCam • 2026-12-23 • GPL-3.0
+# NinjaCam • 2026-12-26 • GPL-3.0
 set -euo pipefail
 cd "$(dirname "$0")"
 root="$PWD"
@@ -26,14 +26,22 @@ if [[ ! -d "$src/.git" ]]; then
 fi
 cd "$src"
 [[ "$(git rev-parse HEAD)" == "$pin" ]] || die '上游版本不符，已停止。请检查 v3.1.0。'
-if git apply --check --reverse "$root/ninja.patch" 2>/dev/null; then
-  echo '双特效补丁已经就绪。'
+room="$root/auto-room.patch"
+[[ -f "$room" ]] || die '缺少 auto-room.patch，请解压整个项目后重试。'
+changed=0
+if git apply --check --reverse "$room" 2>/dev/null; then
+  echo '自动实景补丁已经就绪。'
 else
-  git apply --check "$root/ninja.patch" || die '补丁不匹配。请在全新目录重试。'
-  git apply "$root/ninja.patch"
+  if ! git apply --check --reverse "$root/ninja.patch" 2>/dev/null; then
+    git apply --check "$root/ninja.patch" || die '基础补丁不匹配。请在全新目录重试。'
+    git apply "$root/ninja.patch"
+  fi
+  git apply --check "$room" || die '自动实景补丁不匹配。请在全新目录重试。'
+  git apply "$room"
+  changed=1
 fi
 dotnet --version || die '请安装 .NET 10 SDK 10.0.403 或更高的 10.0.x 版本。'
-if [[ ! -e "$app" || "$root/ninja.patch" -nt "$app" || "${1:-}" == --build-only ]]; then
+if [[ "$changed" == 1 || ! -e "$app" || "$room" -nt "$app" || "$root/ninja.patch" -nt "$app" || "${1:-}" == --build-only ]]; then
   echo '正在本机构建 NinjaCam。首次运行需要从 NuGet 下载依赖。'
   if [[ $platform == mac ]]; then
     bash installer/macos/build-app.sh
@@ -47,6 +55,6 @@ if [[ ! -e "$app" || "$root/ninja.patch" -nt "$app" || "${1:-}" == --build-only 
 fi
 echo "应用位置 $app"
 if [[ "${1:-}" != --build-only ]]; then
-  echo '选择本机摄像头。按 1 选乌鸦，按 2 选代码雨，按 T 消失或回来。'
+  echo '选本机摄像头和「自动实景」，无需上传图片。按 1 选乌鸦，按 2 选代码雨，按 T 消失或回来。'
   if [[ $platform == mac ]]; then open "$app"; else "$app" & fi
 fi
