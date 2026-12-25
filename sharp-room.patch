@@ -1,0 +1,505 @@
+diff --git a/src/Vision.Desktop.Avalonia/Views/MainWindow.axaml b/src/Vision.Desktop.Avalonia/Views/MainWindow.axaml
+index 66ca885..9b35ab2 100644
+--- a/src/Vision.Desktop.Avalonia/Views/MainWindow.axaml
++++ b/src/Vision.Desktop.Avalonia/Views/MainWindow.axaml
+@@ -187,7 +187,7 @@
+                                     <StackPanel Orientation="Horizontal" Spacing="7">
+                                         <PathIcon Data="{StaticResource IconTeleport}" Width="14" Height="14"
+                                                   VerticalAlignment="Center" Foreground="#FFFFFF" />
+-                                        <TextBlock Text="{loc:T Ui.TeleportButton}" VerticalAlignment="Center" />
++                                        <TextBlock Text="{Binding TeleportLabel}" VerticalAlignment="Center" />
+                                     </StackPanel>
+                                 </Button>
+                             </StackPanel>
+@@ -319,6 +319,8 @@
+                                 <TextBlock Grid.Row="1" Text="{Binding RoomHint}" TextWrapping="Wrap" Classes="panelText"
+                                            Margin="4,0,4,8" />
+                                 <StackPanel Grid.Row="2" Margin="0,0,0,8">
++                                    <Button Content="{loc:T Room.Capture}" Command="{Binding CaptureRoomCommand}"
++                                            IsVisible="{Binding IsRoomMode}" Margin="4,0,4,6" HorizontalAlignment="Stretch" />
+                                     <CheckBox Classes="panel" Content="{loc:T Gesture.Enable}"
+                                               IsChecked="{Binding GestureTeleportEnabled, Mode=TwoWay}" />
+                                     <ComboBox Classes="dark" Margin="4,2,4,0"
+diff --git a/src/Vision.Desktop.Core/Localization/Strings.resx b/src/Vision.Desktop.Core/Localization/Strings.resx
+index 1a44480..22dc454 100644
+--- a/src/Vision.Desktop.Core/Localization/Strings.resx
++++ b/src/Vision.Desktop.Core/Localization/Strings.resx
+@@ -212,6 +212,11 @@
+   <data name="Usb.Hint" xml:space="preserve"><value>On the phone, turn on USB debugging once in the developer options – the Vision app shows how in its settings. If the computer does not see the phone, install the USB driver from the phone’s manufacturer.</value></data>
+   <data name="Reject.UsbDisabled" xml:space="preserve"><value>USB connection is turned off in the Phone panel</value></data>
+   <data name="Ui.ToggleTheme" xml:space="preserve"><value>Switch light/dark theme</value></data>
+-  <data name="Room.Auto" xml:space="preserve"><value>Auto room · 1 / 2 to select, T to toggle. Step out for a second for a clearer background.</value></data>
+-  <data name="Room.Ready" xml:space="preserve"><value>Room captured · 1 / 2 to select, T to toggle.</value></data>
++  <data name="Room.Auto" xml:space="preserve"><value>Step out for a second. If needed, use the timer below to capture the camera frame after 3 seconds.</value></data>
++  <data name="Room.Ready" xml:space="preserve"><value>Room captured · 1 / 2 to select, T to toggle. Recapture after moving the camera.</value></data>
++  <data name="Room.Camera" xml:space="preserve"><value>Select camera</value></data>
++  <data name="Room.StepOut" xml:space="preserve"><value>Step out for 1 s</value></data>
++  <data name="Room.Countdown" xml:space="preserve"><value>Leave the frame. Capturing in {0} s.</value></data>
++  <data name="Room.Seconds" xml:space="preserve"><value>Capture in {0} s</value></data>
++  <data name="Room.Capture" xml:space="preserve"><value>Capture room in 3 s</value></data>
+ </root>
+diff --git a/src/Vision.Desktop.Core/Localization/Strings.zh-Hans.resx b/src/Vision.Desktop.Core/Localization/Strings.zh-Hans.resx
+index 225255e..83c7dec 100644
+--- a/src/Vision.Desktop.Core/Localization/Strings.zh-Hans.resx
++++ b/src/Vision.Desktop.Core/Localization/Strings.zh-Hans.resx
+@@ -212,6 +212,11 @@
+   <data name="Usb.Hint" xml:space="preserve"><value>请在手机的开发者选项中开启一次 USB 调试，Vision 应用的设置中有操作说明。如果电脑无法识别手机，请安装手机厂商的 USB 驱动程序。</value></data>
+   <data name="Reject.UsbDisabled" xml:space="preserve"><value>USB 连接已在“手机”面板中关闭</value></data>
+   <data name="Ui.ToggleTheme" xml:space="preserve"><value>切换浅色/深色主题</value></data>
+-  <data name="Room.Auto" xml:space="preserve"><value>自动实景 · 按 1 / 2 选特效，按 T 消失或回来。可离开镜头约 1 秒，让背景更自然。</value></data>
+-  <data name="Room.Ready" xml:space="preserve"><value>已记住空景 · 按 1 / 2 选特效，按 T 消失或回来。</value></data>
++  <data name="Room.Auto" xml:space="preserve"><value>固定镜头，离开画面约 1 秒。若未自动识别，可点下方按钮，3 秒后直接拍下当时的画面。</value></data>
++  <data name="Room.Ready" xml:space="preserve"><value>已记住空景 · 按 1 / 2 选特效，按 T 消失或回来。移动镜头后请重新拍摄。</value></data>
++  <data name="Room.Camera" xml:space="preserve"><value>请先选摄像头</value></data>
++  <data name="Room.StepOut" xml:space="preserve"><value>请先离开画面 1 秒</value></data>
++  <data name="Room.Countdown" xml:space="preserve"><value>请离开画面，{0} 秒后拍摄空景。</value></data>
++  <data name="Room.Seconds" xml:space="preserve"><value>{0} 秒后拍摄</value></data>
++  <data name="Room.Capture" xml:space="preserve"><value>3 秒后拍摄空景</value></data>
+ </root>
+diff --git a/src/Vision.Desktop.Core/Video/BackgroundCompositor.cs b/src/Vision.Desktop.Core/Video/BackgroundCompositor.cs
+index 3e6d5ca..f850a27 100644
+--- a/src/Vision.Desktop.Core/Video/BackgroundCompositor.cs
++++ b/src/Vision.Desktop.Core/Video/BackgroundCompositor.cs
+@@ -26,7 +26,13 @@ public sealed class BackgroundCompositor(BackgroundMatter matter) : IDisposable
+     private readonly RoomPlate _room = new();
+ 
+     internal bool RoomReady => _room.HasCleanFrame;
+-    internal void ClearRoom() => _room.Clear();
++    internal int RoomCountdown => _room.SecondsLeft(Environment.TickCount64);
++    internal void ClearRoom(bool keepFrozen = false) => _room.Clear(keepFrozen);
++    internal void ScheduleRoom()
++    {
++        if (_background is null && _blurStrength == 0)
++            _room.Schedule(Environment.TickCount64);
++    }
+ 
+     public string Provider => matter.Provider;
+ 
+@@ -55,18 +61,21 @@ public sealed class BackgroundCompositor(BackgroundMatter matter) : IDisposable
+         byte[]? backgroundFrame;
+         if (source is not null)
+             backgroundFrame = source.CurrentFrame;
+-        else if (effect.IsHidden && _room.Frozen is { } frozen)
+-            backgroundFrame = frozen;
++        else if (!effect.IsActive && !effect.IsHidden)
++        {
++            // Only a real, unmodified frame may become the room plate.
++            _room.Observe(frame, ComputePersonMask(person), Environment.TickCount64);
++            return;
++        }
+         else
+         {
+-            var alpha = ComputePersonMask(person);
+-            if (!effect.IsActive && !effect.IsHidden)
++            backgroundFrame = _room.Freeze();
++            if (backgroundFrame is null)
+             {
+-                // Leave the camera feed untouched between effects.
+-                _room.Observe(frame, alpha, Environment.TickCount64);
++                // Also guard against a queued hotkey or gesture during a reset.
++                teleport.Reset();
+                 return;
+             }
+-            backgroundFrame = _room.Freeze(frame, alpha);
+         }
+ 
+         if (backgroundFrame is null) return;
+@@ -79,7 +88,7 @@ public sealed class BackgroundCompositor(BackgroundMatter matter) : IDisposable
+             return;
+         }
+ 
+-        if (source is not null) ComputePersonMask(person);
++        ComputePersonMask(person);
+ 
+         if (effect.IsActive)
+             teleport.Transform(person, _weights, effect);
+diff --git a/src/Vision.Desktop.Core/Video/FramePipeline.cs b/src/Vision.Desktop.Core/Video/FramePipeline.cs
+index f022115..6452ca3 100644
+--- a/src/Vision.Desktop.Core/Video/FramePipeline.cs
++++ b/src/Vision.Desktop.Core/Video/FramePipeline.cs
+@@ -149,11 +149,28 @@ public sealed class FramePipeline : IDisposable
+         get { lock (_stageLock) return _compositor?.RoomReady == true; }
+     }
+ 
+-    public void ResetRoom()
++    public int RoomCountdown
++    {
++        get { lock (_stageLock) return _compositor?.RoomCountdown ?? 0; }
++    }
++
++    public void ScheduleRoom()
+     {
+         lock (_stageLock)
+         {
+-            _compositor?.ClearRoom();
++            if (Teleport.Current == TeleportEffect.State.Visible)
++                _compositor?.ScheduleRoom();
++        }
++    }
++
++    public void ResetRoom(bool changeSource = false)
++    {
++        lock (_stageLock)
++        {
++            // A framing adjustment must not reveal a hidden user. Never reuse a
++            // previous camera's image after a source switch.
++            _compositor?.ClearRoom(!changeSource && Teleport.Current != TeleportEffect.State.Visible);
++            if (changeSource) Teleport.Reset();
+         }
+     }
+ 
+diff --git a/src/Vision.Desktop.Core/Video/RoomPlate.cs b/src/Vision.Desktop.Core/Video/RoomPlate.cs
+index 1462e96..f1e8f73 100644
+--- a/src/Vision.Desktop.Core/Video/RoomPlate.cs
++++ b/src/Vision.Desktop.Core/Video/RoomPlate.cs
+@@ -1,166 +1,66 @@
+-// NinjaCam 2026-12-26 · GPL-3.0. Used only by the frame-processing thread.
++// NinjaCam · GPL-3.0. Access only under the frame pipeline stage lock.
+ namespace Vision.Desktop.Core.Video;
+ 
+ internal sealed class RoomPlate
+ {
+     private byte[]? _clean;
+-    private byte[]? _frozen;
+-    private long _emptySince = -1, _lastSeen = -1, _capturedAt = -1;
++    private long _emptySince = -1, _lastSeen = -1, _captureAt = -1;
+     private int _emptyFrames;
+ 
+-    public bool HasCleanFrame => _clean != null;
+-    public byte[]? Frozen => _frozen;
++    public byte[]? Frozen { get; private set; }
++    public bool HasCleanFrame => _clean != null || Frozen != null;
++    public int SecondsLeft(long now) =>
++        _captureAt < 0 ? 0 : (int)Math.Max(1L, (_captureAt - now + 999) / 1000);
+ 
+-    public void Clear()
++    public void Clear(bool keepFrozen = false)
+     {
+-        _clean = _frozen = null;
+-        _emptySince = _lastSeen = _capturedAt = -1;
++        _clean = null;
++        if (!keepFrozen) Frozen = null;
++        _emptySince = _lastSeen = _captureAt = -1;
+         _emptyFrames = 0;
+     }
+ 
+-    // Require a continuous empty interval, not just one dropped segmentation.
+-    public void Observe(byte[] frame, byte[] alpha, long now)
++    public void Schedule(long now)
+     {
+-        _frozen = null;
+-        if (now - _lastSeen > 350 || _lastSeen < 0)
+-        {
+-            _emptySince = -1;
+-            _emptyFrames = 0;
+-        }
+-        _lastSeen = now;
+-        int foreground = 0;
+-        foreach (byte value in alpha)
+-        {
+-            if (value >= 40 && ++foreground > 48)
+-            {
+-                _emptySince = -1;
+-                _emptyFrames = 0;
+-                return;
+-            }
+-        }
+-        if (_emptySince < 0) _emptySince = now;
+-        if (++_emptyFrames < 5 || now - _emptySince < 850) return;
+-        if (_clean != null && now - _capturedAt < 250) return;
+-        _clean ??= new byte[frame.Length];
+-        Buffer.BlockCopy(frame, 0, _clean, 0, frame.Length);
+-        _capturedAt = now;
++        Clear();
++        _captureAt = now + 3000;
+     }
+ 
+-    // Freeze once per cycle, before any sprite, colour or mask transformation.
+-    public byte[] Freeze(byte[] frame, byte[] alpha) =>
+-        _frozen ??= _clean ?? RoomFill.Estimate(frame, alpha);
+-}
+-
+-// Estimate only obscured regions. Work on an 8px grid, grow a safety margin
+-// around the silhouette and interpolate inwards. No additional model or disk I/O.
+-internal static class RoomFill
+-{
+-    private const int W = OutputFormat.Width, H = OutputFormat.Height;
+-    private const int Step = 8, Cols = W / Step, Rows = H / Step, Cells = Cols * Rows;
+-
+-    public static byte[] Estimate(byte[] frame, byte[] alpha)
++    public void Observe(byte[] frame, byte[] alpha, long now)
+     {
+-        bool[] hole = new bool[Cells];
+-        for (int y = 0; y < H / 2; y++)
+-        for (int x = 0; x < W / 2; x++)
++        Frozen = null;
++        // Lock the first clean frame. A later missed detection must not replace it.
++        if (_clean != null) return;
++        if (_captureAt >= 0)
+         {
+-            if (alpha[y * (W / 2) + x] < 24) continue;
+-            int cx = x * 2 / Step, cy = y * 2 / Step;
+-            hole[cy * Cols + cx] = true;
++            // Explicit timed capture also works when a coat is detected as a person.
++            if (now < _captureAt) return;
++            _captureAt = -1;
+         }
+-
+-        // Distance from foreground in grid cells. Keep the untouched pixels sharp.
+-        int[] distance = new int[Cells];
+-        for (int i = 0; i < Cells; i++) distance[i] = hole[i] ? 0 : 6;
+-        for (int y = 0; y < Rows; y++)
+-        for (int x = 0; x < Cols; x++)
+-        {
+-            int i = y * Cols + x;
+-            if (x > 0) distance[i] = Math.Min(distance[i], distance[i - 1] + 1);
+-            if (y > 0) distance[i] = Math.Min(distance[i], distance[i - Cols] + 1);
+-        }
+-        for (int y = Rows - 1; y >= 0; y--)
+-        for (int x = Cols - 1; x >= 0; x--)
++        else
+         {
+-            int i = y * Cols + x;
+-            if (x + 1 < Cols) distance[i] = Math.Min(distance[i], distance[i + 1] + 1);
+-            if (y + 1 < Rows) distance[i] = Math.Min(distance[i], distance[i + Cols] + 1);
+-        }
+-
+-        float[] grid = new float[Cells * 4];
+-        int[] order = new int[Cells];
+-        int count = 0;
+-        for (int i = 0; i < Cells; i++)
+-        {
+-            grid[4 * i + 3] = Math.Clamp((5 - distance[i]) * 0.5f, 0f, 1f);
+-            hole[i] = distance[i] <= 3;
+-            if (hole[i]) continue;
+-            order[count++] = i;
+-            int start = (i / Cols * Step * W + i % Cols * Step) * 3;
+-            for (int y = 0; y < Step; y++)
+-            for (int x = 0; x < Step; x++)
+-            for (int c = 0; c < 3; c++)
+-                grid[4 * i + c] += frame[start + (y * W + x) * 3 + c] / (float)(Step * Step);
+-        }
+-
+-        byte[] result = new byte[frame.Length];
+-        if (count == 0)
+-        {
+-            // No reliable background sample (e.g. the lens is covered).
+-            Array.Fill(result, (byte)36);
+-            return result;
+-        }
+-
+-        int known = count;
+-        int[] offsets = new int[] { -1, 1, -Cols, Cols };
+-        for (int k = 0; k < count; k++)
+-        {
+-            int i = order[k];
+-            foreach (int d in offsets)
++            if (_lastSeen < 0 || now - _lastSeen > 350)
+             {
+-                int j = i + d;
+-                if (j < 0 || j >= Cells || !hole[j]) continue;
+-                if (Math.Abs(i % Cols - j % Cols) > 1) continue;
+-                hole[j] = false;
+-                order[count++] = j;
+-                for (int c = 0; c < 3; c++) grid[4 * j + c] = grid[4 * i + c];
++                _emptyFrames = 0;
++                _emptySince = -1;
+             }
+-        }
+-
+-        // Relax the coarse fill at multiple radii to soften directional seams.
+-        for (int r = 16; r >= 1; r /= 2)
+-        for (int pass = 0; pass < 4; pass++)
+-        for (int k = known; k < Cells; k++)
+-        {
+-            int i = order[k], x = i % Cols, y = i / Cols;
+-            int left = 4 * (i - Math.Min(x, r)), right = 4 * (i + Math.Min(Cols - 1 - x, r));
+-            int up = 4 * (i - Cols * Math.Min(y, r)), down = 4 * (i + Cols * Math.Min(Rows - 1 - y, r));
+-            for (int c = 0; c < 3; c++)
+-                grid[4 * i + c] = (grid[left + c] + grid[right + c] + grid[up + c] + grid[down + c]) * 0.25f;
+-        }
+-
+-        Buffer.BlockCopy(frame, 0, result, 0, frame.Length);
+-        for (int y = 0; y < H; y++)
+-        for (int x = 0; x < W; x++)
+-        {
+-            if (distance[y / Step * Cols + x / Step] >= 6) continue;
+-            float u = Math.Max(0f, (x + 0.5f) / Step - 0.5f);
+-            float v = Math.Max(0f, (y + 0.5f) / Step - 0.5f);
+-            int a = 4 * ((int)v * Cols + (int)u);
+-            int b = (int)u + 1 < Cols ? a + 4 : a;
+-            int dy = (int)v + 1 < Rows ? 4 * Cols : 0;
+-            float fx = u - (int)u, fy = v - (int)v;
+-            int p = (y * W + x) * 3;
+-            float mix = 0;
+-            for (int c = 3; c >= 0; c--)
++            _lastSeen = now;
++            int foreground = 0;
++            foreach (byte value in alpha)
+             {
+-                float top = grid[a + c] * (1 - fx) + grid[b + c] * fx;
+-                float bottom = grid[a + dy + c] * (1 - fx) + grid[b + dy + c] * fx;
+-                float value = top * (1 - fy) + bottom * fy;
+-                if (c == 3) mix = value;
+-                else result[p + c] = (byte)(frame[p + c] * (1 - mix) + value * mix + 0.5f);
++                if (value >= 40 && ++foreground > 48)
++                {
++                    _emptyFrames = 0;
++                    _emptySince = -1;
++                    return;
++                }
+             }
++            if (_emptySince < 0) _emptySince = now;
++            if (++_emptyFrames < 5 || now - _emptySince < 850) return;
+         }
+-        return result;
++        // The camera reuses this buffer. Keep an independent full-resolution copy.
++        _clean = (byte[])frame.Clone();
+     }
++
++    public byte[]? Freeze() => Frozen ??= _clean;
+ }
+diff --git a/src/Vision.Desktop.Core/ViewModels/MainViewModel.cs b/src/Vision.Desktop.Core/ViewModels/MainViewModel.cs
+index b8ca98f..c8e721a 100644
+--- a/src/Vision.Desktop.Core/ViewModels/MainViewModel.cs
++++ b/src/Vision.Desktop.Core/ViewModels/MainViewModel.cs
+@@ -204,13 +204,32 @@ public partial class MainViewModel : ObservableObject, IDisposable
+ 
+     public bool IsPhoneInfoVisible => _source.IsPhone && _phoneConnected && Phone.HasInfo;
+ 
+-    public string RoomHint => Loc.T(Backgrounds.IsBlurSelected ? "Teleport.HintNeedsBackground"
+-        : Backgrounds.SelectedItem is { IsImage: true } ? "Ui.TeleportInfo"
+-        : _pipeline.RoomReady ? "Room.Ready" : "Room.Auto");
++    public bool IsRoomMode => Backgrounds.SelectedItem is { IsNone: true };
++    private bool _roomReady;
++    private int _roomSeconds;
+ 
+-    public string TeleportHint => CanTeleport()
+-        ? Loc.T("Teleport.HintReady")
+-        : Loc.T("Teleport.HintNeedsBackground");
++    public string RoomHint => !IsRoomMode
++        ? Loc.T(Backgrounds.IsBlurSelected ? "Teleport.HintNeedsBackground" : "Ui.TeleportInfo")
++        : !IsSourceConnected ? Loc.T("Room.Camera")
++        : _roomSeconds > 0 ? Loc.T("Room.Countdown", _roomSeconds)
++        : Loc.T(_roomReady ? "Room.Ready" : "Room.Auto");
++
++    public string TeleportLabel => !IsRoomMode || _roomReady ? Loc.T("Ui.TeleportButton")
++        : !IsSourceConnected ? Loc.T("Room.Camera")
++        : _roomSeconds > 0 ? Loc.T("Room.Seconds", _roomSeconds) : Loc.T("Room.StepOut");
++
++    public string TeleportHint => CanTeleport() ? Loc.T("Teleport.HintReady") : RoomHint;
++
++    private bool CanCaptureRoom() => IsSourceConnected && IsRoomMode && Backgrounds.IsActive
++        && _roomSeconds == 0 && _pipeline.Teleport.Current == global::Vision.Desktop.Core.Effects.Teleport.TeleportEffect.State.Visible;
++
++    [RelayCommand(CanExecute = nameof(CanCaptureRoom))]
++    private void CaptureRoom()
++    {
++        if (!CanCaptureRoom()) return;
++        _pipeline.ScheduleRoom();
++        OnBackgroundActiveChanged();
++    }
+ 
+     public string VersionNumber { get; } = Assembly.GetEntryAssembly()?
+         .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion.Split('+')[0] ?? string.Empty;
+@@ -601,7 +620,8 @@ public partial class MainViewModel : ObservableObject, IDisposable
+     [RelayCommand(CanExecute = nameof(CanTeleport))]
+     private void Teleport() => _pipeline.Teleport.Toggle();
+ 
+-    private bool CanTeleport() => Backgrounds.IsActive;
++    private bool CanTeleport() => Backgrounds.IsActive &&
++        (!IsRoomMode || (IsSourceConnected && _pipeline.RoomReady));
+ 
+     private void CheckUpdated()
+     {
+@@ -652,12 +672,18 @@ public partial class MainViewModel : ObservableObject, IDisposable
+ 
+     private void OnBackgroundActiveChanged()
+     {
++        _roomReady = _pipeline.RoomReady;
++        _roomSeconds = _pipeline.RoomCountdown;
++        OnPropertyChanged(nameof(IsRoomMode));
+         OnPropertyChanged(nameof(RoomHint));
++        OnPropertyChanged(nameof(TeleportLabel));
++        CaptureRoomCommand.NotifyCanExecuteChanged();
+         TeleportCommand.NotifyCanExecuteChanged();
+         OnPropertyChanged(nameof(TeleportHint));
+ 
+-        _gestures.CanTrigger = Backgrounds.IsActive;
+-        if (Backgrounds.IsActive)
++        var canTrigger = CanTeleport();
++        _gestures.CanTrigger = canTrigger;
++        if (canTrigger)
+             _ = _gestures.EnsureLoadedAsync();
+         else
+             _gestures.ResetTracking();
+@@ -667,6 +693,8 @@ public partial class MainViewModel : ObservableObject, IDisposable
+     {
+         VirtualCameraStatus = _virtualCameraText();
+         OnPropertyChanged(nameof(TeleportHint));
++        OnPropertyChanged(nameof(RoomHint));
++        OnPropertyChanged(nameof(TeleportLabel));
+         OnPropertyChanged(nameof(GlobalTeleportHotkeyLabel));
+         OnPropertyChanged(nameof(GlobalTeleportHelp));
+         OnPropertyChanged(nameof(UpdatedText));
+@@ -749,8 +777,7 @@ public partial class MainViewModel : ObservableObject, IDisposable
+             ClearOutput();
+             _pipeline.ResetRotation();
+             _pipeline.SetMirror(DefaultMirror(item));
+-            _pipeline.ResetRoom();
+-            _pipeline.Teleport.Reset();
++            _pipeline.ResetRoom(changeSource: true);
+ 
+             if (item.IsPhone)
+             {
+@@ -834,7 +861,11 @@ public partial class MainViewModel : ObservableObject, IDisposable
+         _platform.Post(() =>
+         {
+             if (_outputEnabled && !_disposed)
++            {
+                 _platform.Preview.Write(_previewBuffer);
++                if (IsRoomMode && (_roomReady != _pipeline.RoomReady || _roomSeconds != _pipeline.RoomCountdown))
++                    OnBackgroundActiveChanged();
++            }
+             Interlocked.Exchange(ref _previewPending, 0);
+         });
+     }
+@@ -844,6 +875,7 @@ public partial class MainViewModel : ObservableObject, IDisposable
+     private void NotifySourceState() => _platform.Post(() =>
+     {
+         OnPropertyChanged(nameof(IsSourceConnected));
++        OnBackgroundActiveChanged();
+         OnPropertyChanged(nameof(IsPhoneInfoVisible));
+     });
+ 
+@@ -862,7 +894,7 @@ public partial class MainViewModel : ObservableObject, IDisposable
+     {
+         if (_disposed) return;
+ 
+-        if (IsTeleportPanel) OnPropertyChanged(nameof(RoomHint));
++        CaptureRoomCommand.NotifyCanExecuteChanged();
+         UpdateStats();
+         UpdateVirtualCameraUsage();
+         Phone.Tick();
+diff --git a/src/Vision.Desktop.Windows/Views/MainWindow.xaml b/src/Vision.Desktop.Windows/Views/MainWindow.xaml
+index d5a5732..94a1a83 100644
+--- a/src/Vision.Desktop.Windows/Views/MainWindow.xaml
++++ b/src/Vision.Desktop.Windows/Views/MainWindow.xaml
+@@ -186,7 +186,7 @@
+                             <StackPanel Orientation="Horizontal">
+                                 <TextBlock Text="&#xE945;" FontFamily="{StaticResource IconFont}" FontSize="13"
+                                            VerticalAlignment="Center" Margin="0,0,7,0" />
+-                                <TextBlock Text="{loc:T Ui.TeleportButton}" VerticalAlignment="Center" />
++                                <TextBlock Text="{Binding TeleportLabel}" VerticalAlignment="Center" />
+                             </StackPanel>
+                         </Button>
+                     </StackPanel>
+@@ -323,6 +323,8 @@
+                                    Text="{Binding RoomHint}" TextWrapping="Wrap" />
+ 
+                         <StackPanel DockPanel.Dock="Top" Margin="0,0,0,8">
++                            <Button Content="{loc:T Room.Capture}" Command="{Binding CaptureRoomCommand}"
++                                    Visibility="{Binding IsRoomMode, Converter={StaticResource BoolToVisibility}}" Margin="4,0,4,6" />
+                             <CheckBox Content="{loc:T Gesture.Enable}" Style="{StaticResource PanelCheckBox}"
+                                       IsChecked="{Binding GestureTeleportEnabled}" />
+                             <ComboBox Style="{StaticResource DarkComboBox}" Margin="4,2,4,0"
