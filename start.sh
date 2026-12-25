@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# NinjaCam • 2026-12-26 • GPL-3.0
+# NinjaCam • 2026-12-23 • GPL-3.0
 set -euo pipefail
 cd "$(dirname "$0")"
 root="$PWD"
@@ -26,31 +26,14 @@ if [[ ! -d "$src/.git" ]]; then
 fi
 cd "$src"
 [[ "$(git rev-parse HEAD)" == "$pin" ]] || die '上游版本不符，已停止。请检查 v3.1.0。'
-room="$root/auto-room.patch"
-[[ -f "$room" ]] || die '缺少 auto-room.patch，请解压整个项目后重试。'
-sharp="$root/sharp-room.patch"
-[[ -f "$sharp" ]] || die '缺少 sharp-room.patch，请下载完整项目后再启动。'
-changed=0
-if git apply --check --reverse "$sharp" 2>/dev/null; then
-  echo '清晰空景补丁已经就绪。'
+if git apply --check --reverse "$root/ninja.patch" 2>/dev/null; then
+  echo '双特效补丁已经就绪。'
 else
-  if git apply --check --reverse "$room" 2>/dev/null; then
-    echo '自动实景补丁已经就绪。'
-  else
-    if ! git apply --check --reverse "$root/ninja.patch" 2>/dev/null; then
-      git apply --check "$root/ninja.patch" || die '基础补丁不匹配。请在全新目录重试。'
-      git apply "$root/ninja.patch"
-    fi
-    git apply --check "$room" || die '自动实景补丁不匹配。请在全新目录重试。'
-    git apply "$room"
-    changed=1
-  fi
-  git apply --check "$sharp" || die '清晰空景补丁不匹配，请在新目录解压完整版。'
-  git apply "$sharp"
-  changed=1
+  git apply --check "$root/ninja.patch" || die '补丁不匹配。请在全新目录重试。'
+  git apply "$root/ninja.patch"
 fi
 dotnet --version || die '请安装 .NET 10 SDK 10.0.403 或更高的 10.0.x 版本。'
-if [[ "$changed" == 1 || "$sharp" -nt "$app" || ! -e "$app" || "$room" -nt "$app" || "$root/ninja.patch" -nt "$app" || "${1:-}" == --build-only ]]; then
+if [[ ! -e "$app" || "$root/ninja.patch" -nt "$app" || "${1:-}" == --build-only ]]; then
   echo '正在本机构建 NinjaCam。首次运行需要从 NuGet 下载依赖。'
   if [[ $platform == mac ]]; then
     bash installer/macos/build-app.sh
@@ -64,6 +47,6 @@ if [[ "$changed" == 1 || "$sharp" -nt "$app" || ! -e "$app" || "$room" -nt "$app
 fi
 echo "应用位置 $app"
 if [[ "${1:-}" != --build-only ]]; then
-  echo '选本机摄像头和「自动实景」。先离开画面，看到「已记住空景」后回来。按 1 选乌鸦，按 2 选代码雨，按 T 消失或回来。'
+  echo '选择本机摄像头。按 1 选乌鸦，按 2 选代码雨，按 T 消失或回来。'
   if [[ $platform == mac ]]; then open "$app"; else "$app" & fi
 fi
