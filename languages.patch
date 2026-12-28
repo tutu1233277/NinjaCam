@@ -1,0 +1,92 @@
+diff --git a/src/Vision.Desktop.Core/Localization/Loc.cs b/src/Vision.Desktop.Core/Localization/Loc.cs
+index 48b8385..90c2ee8 100644
+--- a/src/Vision.Desktop.Core/Localization/Loc.cs
++++ b/src/Vision.Desktop.Core/Localization/Loc.cs
+@@ -13,21 +13,11 @@ public static class Loc
+ 
+     public static IReadOnlyList<LanguageInfo> Languages { get; } =
+     [
+-        new(Polish, "Polski"),
+-        new(English, "English"),
+-        new("fr", "Français"),
+-        new("de", "Deutsch"),
+-        new("es", "Español"),
+-        new("pt", "Português"),
+-        new("it", "Italiano"),
+-        new("cs", "Čeština"),
+-        new("tr", "Türkçe"),
+-        new("ja", "日本語"),
+         new(Chinese, "简体中文"),
++        new(English, "English"),
+     ];
+ 
+     private static readonly ResourceManager Resources = new("Vision.Desktop.Core.Localization.Strings", typeof(Loc).Assembly);
+-    private static readonly CultureInfo SystemCulture = CultureInfo.CurrentUICulture;
+ 
+     public static CultureInfo Culture { get; private set; } = CultureInfo.CurrentUICulture;
+ 
+@@ -65,15 +55,6 @@ public static class Loc
+         return true;
+     }
+ 
+-    private static string Resolve(string? language)
+-    {
+-        if (language is not null && Languages.Any(l => l.Code == language))
+-            return language;
+-
+-        var system = SystemCulture.TwoLetterISOLanguageName;
+-        if (system == "zh")
+-            return Chinese;
+-
+-        return Languages.Any(l => l.Code == system) ? system : English;
+-    }
++    // Legacy "automatic" and unsupported language choices use NinjaCam's default.
++    internal static string Resolve(string? language) => language == English ? English : Chinese;
+ }
+diff --git a/src/Vision.Desktop.Core/ViewModels/MainViewModel.cs b/src/Vision.Desktop.Core/ViewModels/MainViewModel.cs
+index 0d3b195..c0b3313 100644
+--- a/src/Vision.Desktop.Core/ViewModels/MainViewModel.cs
++++ b/src/Vision.Desktop.Core/ViewModels/MainViewModel.cs
+@@ -24,7 +24,7 @@ public partial class MainViewModel : ObservableObject, IDisposable
+ {
+     private static readonly TimeSpan StatsInterval = TimeSpan.FromSeconds(1);
+     private const int VirtualCameraRetryTicks = 3;
+-    private static readonly string?[] LanguageCodes = [null, .. Loc.Languages.Select(l => l.Code)];
++    private static readonly string[] LanguageCodes = Loc.Languages.Select(l => l.Code).ToArray();
+ 
+     private readonly IDesktopPlatform _platform;
+     private readonly AppSettings _settings = AppSettings.Load();
+@@ -447,14 +447,11 @@ public partial class MainViewModel : ObservableObject, IDisposable
+     }
+ 
+     public IReadOnlyList<LocalizedText> Languages { get; } =
+-    [
+-        new(() => Loc.T("Language.Auto")),
+-        .. Loc.Languages.Select(l => new LocalizedText(() => l.NativeName)),
+-    ];
++        Loc.Languages.Select(l => new LocalizedText(() => l.NativeName)).ToArray();
+ 
+     public int LanguageIndex
+     {
+-        get => Math.Max(0, Array.IndexOf(LanguageCodes, _settings.Language));
++        get => Array.IndexOf(LanguageCodes, Loc.Resolve(_settings.Language));
+         set
+         {
+             if (value < 0 || value >= LanguageCodes.Length || LanguageCodes[value] == _settings.Language) return;
+diff --git a/src/Vision.Desktop.Core/Vision.Desktop.Core.csproj b/src/Vision.Desktop.Core/Vision.Desktop.Core.csproj
+index c7aa82b..9cf4abc 100644
+--- a/src/Vision.Desktop.Core/Vision.Desktop.Core.csproj
++++ b/src/Vision.Desktop.Core/Vision.Desktop.Core.csproj
+@@ -7,6 +7,12 @@
+     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+   </PropertyGroup>
+ 
++  <ItemGroup>
++    <!-- Strings.resx is the English resource. Only ship the zh-Hans satellite. -->
++    <EmbeddedResource Remove="Localization/Strings.*.resx" />
++    <EmbeddedResource Include="Localization/Strings.zh-Hans.resx" />
++  </ItemGroup>
++
+   <ItemGroup>
+     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+     <PackageReference Include="Microsoft.ML.OnnxRuntime.Managed" Version="1.24.4" />

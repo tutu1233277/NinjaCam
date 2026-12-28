@@ -37,6 +37,10 @@ NinjaCam 是一款会议特效工具。开启手势触发、选好剪刀手后�
 
 > 帮我在本机运行 https://github.com/tutu1233277/NinjaCam 。先读 README 和 start.sh，检查系统、CPU、Git 和 .NET 10 SDK 版本。仅在新的项目文件夹内操作，按对应平台的说明构建。缺少依赖时告诉我官方安装方式。需要管理员权限、摄像头授权或更改系统设置时先停下来让我处理。不要关闭系统安全保护。完成后告诉我应用路径，并指导我测试乌鸦分身和代码雨消失。如果无法操作我的本机，请直接给我手动步骤。
 
+## 界面语言
+
+在「设置 → 语言」中可以切换 **简体中文** 和 **English**。默认使用简体中文。升级时保留已选的中文或英文，旧版的「自动」及其他语言改用简体中文。
+
 ## 自己安装
 
 使用 Git 克隆仓库，或点 GitHub 右上方 **Code → Download ZIP** 并解压。打开终端进入含有 `start.sh` 的文件夹。首次构建需要联网访问 GitHub 和 NuGet，完成后启动器会复用本机构建结果。
@@ -83,6 +87,6 @@ bash start.sh
 
 NinjaCam 基于 [Vision 3.1.0](https://github.com/adamosmanski/Vision/tree/v3.1.0) 二次开发。乌鸦分身、代码雨、人像分割、手势识别和虚拟摄像头来自 Vision。本版新增红眼动画、中文双特效界面、数字键切换、独立设置和本机构建脚本。
 
-本仓库用 [ninja.patch](ninja.patch) 记录 2026-12-23 的双特效修改，用 [creator.patch](creator.patch) 记录 2026-12-29 的界面署名、微信支持页和项目链接调整。2026-12-29 新增 [redeye.patch](redeye.patch)，为乌鸦分身添加双眼定位和红光动画。构建时获取上游 [固定提交](https://github.com/adamosmanski/Vision/commit/1c4faacedbb695b5120502fa965aff3370587444)，核对提交号后在项目目录内应用补丁。生成的源代码可在 `.ninjacam/Vision` 检查。项目独立保存 NinjaCam 设置，默认不启动手机接收服务，保留桌面摄像头工作流。上游的手机配对入口不适用于本版。
+本仓库用 [ninja.patch](ninja.patch) 记录 2026-12-23 的双特效修改，用 [creator.patch](creator.patch) 记录 2026-12-29 的界面署名、微信支持页和项目链接调整。2026-12-29 新增 [redeye.patch](redeye.patch)，为乌鸦分身添加双眼定位和红光动画。2026-12-29 的 [languages.patch](languages.patch) 将界面语言精简为简体中文和英语。构建时获取上游 [固定提交](https://github.com/adamosmanski/Vision/commit/1c4faacedbb695b5120502fa965aff3370587444)，核对提交号后在项目目录内应用补丁。生成的源代码可在 `.ninjacam/Vision` 检查。项目独立保存 NinjaCam 设置，默认不启动手机接收服务，保留桌面摄像头工作流。上游的手机配对入口不适用于本版。
 
 原项目版权归 Adam Osmański 和各贡献者所有。本改版沿用 [GPL-3.0](LICENSE)，详见[第三方组件说明](THIRD-PARTY-NOTICES.md)。本仓库不分发安装包。若再分发修改后的二进制文件，请一并提供对应完整源代码、构建说明和相关许可证。

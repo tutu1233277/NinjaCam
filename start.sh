@@ -59,6 +59,14 @@ if ! git apply --check --reverse "$eyes" 2>/dev/null; then
   changed=1
 fi
 
+languages="$root/languages.patch"
+[[ -f "$languages" ]] || die '缺少 languages.patch，请下载完整项目后重试。'
+if ! git apply --check --reverse "$languages" 2>/dev/null; then
+  git apply --check "$languages" || die '语言补丁与本地源码不匹配，请在新目录解压完整项目再试。'
+  git apply "$languages"
+  changed=1
+fi
+
 # OpenCV Zoo, MIT. Only a verified model can be embedded into the app.
 model="src/Vision.Desktop.Core/NinjaYuNet.onnx"
 digest=ebafce4e3c118d6554634be5c27ab333b4c047a9a8c3faf1d7cf93101c22f0f0
@@ -88,7 +96,7 @@ elif [[ ! -e "$model" ]]; then
   trap - EXIT
 fi
 dotnet --version || die '请安装 .NET 10 SDK 10.0.403 或更高的 10.0.x 版本。'
-if [[ "$changed" == 1 || "$eyes" -nt "$app" || "$model" -nt "$app" || ! -e "$app" || "$brand" -nt "$app" || "$root/ninja.patch" -nt "$app" || "${1:-}" == --build-only ]]; then
+if [[ "$changed" == 1 || "$languages" -nt "$app" || "$eyes" -nt "$app" || "$model" -nt "$app" || ! -e "$app" || "$brand" -nt "$app" || "$root/ninja.patch" -nt "$app" || "${1:-}" == --build-only ]]; then
   echo '正在本机构建 NinjaCam。首次运行需要从 NuGet 下载依赖。'
   if [[ $platform == mac ]]; then
     bash installer/macos/build-app.sh
