@@ -1,5 +1,5 @@
 diff --git a/src/Vision.Desktop.Avalonia/Views/MainWindow.axaml b/src/Vision.Desktop.Avalonia/Views/MainWindow.axaml
-index 376f1db..5f77d55 100644
+index 376f1db..2ce038a 100644
 --- a/src/Vision.Desktop.Avalonia/Views/MainWindow.axaml
 +++ b/src/Vision.Desktop.Avalonia/Views/MainWindow.axaml
 @@ -4,7 +4,7 @@
@@ -11,6 +11,35 @@ index 376f1db..5f77d55 100644
          MinWidth="860" MinHeight="460"
          Icon="avares://Vision/Assets/appicon.png"
          Background="{DynamicResource WindowBrush}"
+@@ -32,8 +32,8 @@
+                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                 <TextBlock Text="NinjaCam" Foreground="{DynamicResource TextBrush}" FontSize="15" FontWeight="SemiBold"
+                                            VerticalAlignment="Bottom" />
+-                                <TextBlock Text="{Binding VersionNumber}" Foreground="{DynamicResource MutedTextBrush}" FontSize="12"
+-                                           VerticalAlignment="Bottom" Margin="6,0,0,1" />
++                                <TextBlock Text="小红书：图图bigeartara" Foreground="{DynamicResource MutedTextBrush}" FontSize="12"
++                                           VerticalAlignment="Bottom" Margin="10,0,0,1" />
+                             </StackPanel>
+                         </StackPanel>
+ 
+@@ -42,7 +42,7 @@
+                             <PathIcon Data="{StaticResource IconSource}" Width="15" Height="15"
+                                       Foreground="{DynamicResource MutedTextBrush}" VerticalAlignment="Center"
+                                       Margin="0,0,6,0" />
+-                            <ComboBox Classes="dark" Width="220"
++                            <ComboBox Classes="dark" Width="195"
+                                       ItemsSource="{Binding Sources.Items}"
+                                       SelectedItem="{Binding Sources.SelectedItem, Mode=TwoWay}"
+                                       ToolTip.Tip="{loc:T Ui.Source}">
+@@ -60,7 +60,7 @@
+                             </Button>
+                         </StackPanel>
+ 
+-                        <Border Grid.Column="3" Width="230" CornerRadius="10" Padding="10,6" VerticalAlignment="Center"
++                        <Border Grid.Column="3" Width="202" CornerRadius="10" Padding="10,6" VerticalAlignment="Center"
+                                 Margin="0,0,10,0" ClipToBounds="True"
+                                 Classes="vcam" Classes.active="{Binding IsVirtualCameraActive}"
+                                 ToolTip.Tip="{Binding VirtualCameraStatus}">
 @@ -536,9 +536,11 @@
                                                  <PathIcon Data="{StaticResource IconGitHub}" Width="16" Height="16"
                                                            Foreground="{Binding $parent[Button].Foreground}" />
@@ -18,9 +47,9 @@ index 376f1db..5f77d55 100644
 -                                            <TextBlock Text="{Binding AppVersion}"
 -                                                       Foreground="{DynamicResource MutedTextBrush}"
 -                                                       FontSize="12" VerticalAlignment="Center" Margin="4,0,0,0" />
-+                                            <StackPanel VerticalAlignment="Center" Margin="4,0,0,0">
-+                                                <TextBlock Text="{Binding AppVersion}" FontSize="12" Foreground="{DynamicResource MutedTextBrush}" />
-+                                                <TextBlock Text="小红书：图图bigeartara" FontSize="12" Margin="0,2,0,0"
++                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="4,0,0,0">
++                                                <TextBlock Text="{Binding AppVersion}" FontSize="11" VerticalAlignment="Center" Foreground="{DynamicResource MutedTextBrush}" />
++                                                <TextBlock Text="小红书：图图bigeartara" FontSize="11" VerticalAlignment="Center" Margin="8,0,0,0"
 +                                                           Foreground="{DynamicResource TextBrush}" TextTrimming="CharacterEllipsis" />
 +                                            </StackPanel>
                                          </DockPanel>
@@ -40,7 +69,7 @@ index cadb56a..a030f04 100644
          };
          _tray.Clicked += (_, _) => ShowFromTray();
 diff --git a/src/Vision.Desktop.Core/Localization/Strings.resx b/src/Vision.Desktop.Core/Localization/Strings.resx
-index 3522e2d..1a90716 100644
+index 3522e2d..70dba7f 100644
 --- a/src/Vision.Desktop.Core/Localization/Strings.resx
 +++ b/src/Vision.Desktop.Core/Localization/Strings.resx
 @@ -83,12 +83,12 @@
@@ -52,7 +81,7 @@ index 3522e2d..1a90716 100644
 -  <data name="Ui.SupportHint" xml:space="preserve"><value>Vision is free. If you find it useful, you can support the project.</value></data>
 +  <data name="Ui.GitHub" xml:space="preserve"><value>NinjaCam on GitHub</value></data>
 +  <data name="Ui.Support" xml:space="preserve"><value>Support Tutu</value></data>
-+  <data name="Ui.SupportHint" xml:space="preserve"><value>NinjaCam is free. Visit Tutu’s support page.</value></data>
++  <data name="Ui.SupportHint" xml:space="preserve"><value>NinjaCam is free. Open Tutu’s optional WeChat Pay support page.</value></data>
    <data name="Help.VirtualCam" xml:space="preserve"><value>Virtual camera</value></data>
    <data name="Help.VirtualCamPick" xml:space="preserve"><value>In Teams, Zoom or Discord, choose the “DirectShow Softcam” camera.</value></data>
 -  <data name="Help.VirtualCamOrder" xml:space="preserve"><value>Start Vision first, then your calling app.</value></data>
@@ -100,7 +129,7 @@ index 3522e2d..1a90716 100644
    <data name="Ui.Phone" xml:space="preserve"><value>Phone</value></data>
    <data name="Phone.ConnectedUsb" xml:space="preserve"><value>Connected to {0} over USB</value></data>
 diff --git a/src/Vision.Desktop.Core/Localization/Strings.zh-Hans.resx b/src/Vision.Desktop.Core/Localization/Strings.zh-Hans.resx
-index 91f519a..72b94a5 100644
+index 91f519a..cfd1ce1 100644
 --- a/src/Vision.Desktop.Core/Localization/Strings.zh-Hans.resx
 +++ b/src/Vision.Desktop.Core/Localization/Strings.zh-Hans.resx
 @@ -83,12 +83,12 @@
@@ -112,7 +141,7 @@ index 91f519a..72b94a5 100644
 -  <data name="Ui.SupportHint" xml:space="preserve"><value>Vision 是免费的。如果它对你有帮助，欢迎支持这个项目。</value></data>
 +  <data name="Ui.GitHub" xml:space="preserve"><value>NinjaCam 的 GitHub 仓库</value></data>
 +  <data name="Ui.Support" xml:space="preserve"><value>支持图图</value></data>
-+  <data name="Ui.SupportHint" xml:space="preserve"><value>NinjaCam 免费使用，点击查看图图的支持页面。</value></data>
++  <data name="Ui.SupportHint" xml:space="preserve"><value>NinjaCam 免费使用。点击查看图图的微信收款码，自愿支持。</value></data>
    <data name="Help.VirtualCam" xml:space="preserve"><value>虚拟摄像头</value></data>
    <data name="Help.VirtualCamPick" xml:space="preserve"><value>在 Teams、Zoom 或 Discord 中选择“DirectShow Softcam”摄像头。</value></data>
 -  <data name="Help.VirtualCamOrder" xml:space="preserve"><value>请先启动 Vision，再启动通话应用。</value></data>
@@ -159,154 +188,6 @@ index 91f519a..72b94a5 100644
    <data name="Help.PhonePorts.Mac" xml:space="preserve"><value>端口：5002（TCP，视频）、5001（UDP，发现）。</value></data>
    <data name="Ui.Phone" xml:space="preserve"><value>手机</value></data>
    <data name="Phone.ConnectedUsb" xml:space="preserve"><value>已通过 USB 连接到 {0}</value></data>
-diff --git a/src/Vision.Desktop.Core/Video/FramePipeline.cs b/src/Vision.Desktop.Core/Video/FramePipeline.cs
-index 8bfe048..1ad09b7 100644
---- a/src/Vision.Desktop.Core/Video/FramePipeline.cs
-+++ b/src/Vision.Desktop.Core/Video/FramePipeline.cs
-@@ -102,6 +102,7 @@ public sealed class FramePipeline : IDisposable
-                     ApplyImageStages();
-                     PreBackgroundFrame?.Invoke(_output);
-                     ApplyBackground();
-+                    NinjaCamWatermark.Apply(_output);
-                     ProcessingMs = ProcessingMs * 0.9 + Stopwatch.GetElapsedTime(started).TotalMilliseconds * 0.1;
-                     FrameReady?.Invoke(_output);
-                 }
-diff --git a/src/Vision.Desktop.Core/Video/NinjaCamWatermark.cs b/src/Vision.Desktop.Core/Video/NinjaCamWatermark.cs
-new file mode 100644
-index 0000000..2dae8e8
---- /dev/null
-+++ b/src/Vision.Desktop.Core/Video/NinjaCamWatermark.cs
-@@ -0,0 +1,130 @@
-+// NinjaCam · 2026-12-29 · GPL-3.0
-+using System.IO.Compression;
-+
-+namespace Vision.Desktop.Core.Video;
-+
-+internal static class NinjaCamWatermark
-+{
-+    // 小红书：图图bigeartara · Noto Sans CJK SC Bold, rasterized once at 20 px.
-+    // Two 8-bit alpha planes (text, shadow). No font or graphics context needed at runtime.
-+    private const int Width = 230, Height = 30;
-+    private const int Area = Width * Height;
-+    private static readonly byte[] Mask = LoadMask();
-+
-+    private static byte[] LoadMask()
-+    {
-+        using var input = new System.IO.MemoryStream(Convert.FromBase64String(Data));
-+        using var decoder = new ZLibStream(input, CompressionMode.Decompress);
-+        var bytes = new byte[Area * 2];
-+        decoder.ReadExactly(bytes);
-+        return bytes;
-+    }
-+
-+    // The shared output is packed BGR. Only touch the logo rectangle, after compositing.
-+    public static void Apply(byte[] frame)
-+    {
-+        const int left = OutputFormat.Width - Width - 20;
-+        const int top = OutputFormat.Height - Height - 18;
-+        for (int y = 0; y < Height; y++)
-+        {
-+            int offset = (top + y) * OutputFormat.Stride + 3 * left;
-+            for (int x = 0; x < Width; x++, offset += 3)
-+            {
-+                int i = y * Width + x;
-+                int ink = (Mask[i] * 192 + 127) / 255;
-+                int shade = (Mask[Area + i] * 128 + 127) / 255;
-+                if ((ink | shade) == 0) continue;
-+                int keep = (255 - ink) * (255 - shade);
-+                for (int c = 0; c < 3; c++)
-+                    frame[offset + c] = (byte)(ink + (frame[offset + c] * keep + 32512) / 65025);
-+            }
-+        }
-+    }
-+
-+    private const string Data =
-+        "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";
-+}
 diff --git a/src/Vision.Desktop.Core/ViewModels/MainViewModel.cs b/src/Vision.Desktop.Core/ViewModels/MainViewModel.cs
 index 14a6d80..0d3b195 100644
 --- a/src/Vision.Desktop.Core/ViewModels/MainViewModel.cs
@@ -348,7 +229,7 @@ index 14a6d80..0d3b195 100644
      [RelayCommand(CanExecute = nameof(CanTeleport))]
      private void Teleport() => _pipeline.Teleport.Toggle();
 diff --git a/src/Vision.Desktop.Windows/Views/MainWindow.xaml b/src/Vision.Desktop.Windows/Views/MainWindow.xaml
-index 818e8a8..86f9250 100644
+index 818e8a8..a543ed5 100644
 --- a/src/Vision.Desktop.Windows/Views/MainWindow.xaml
 +++ b/src/Vision.Desktop.Windows/Views/MainWindow.xaml
 @@ -7,7 +7,7 @@
@@ -360,15 +241,40 @@ index 818e8a8..86f9250 100644
          MinWidth="860" MinHeight="460"
          Icon="/Assets/appicon.ico"
          Background="{DynamicResource WindowBrush}">
+@@ -44,12 +44,12 @@
+                     <Image Source="/Assets/appicon.ico" Width="20" Height="20" Margin="0,0,8,0" />
+                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                         <TextBlock Text="NinjaCam" Foreground="{DynamicResource TextBrush}" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Bottom" />
+-                        <TextBlock Text="{Binding VersionNumber}" Foreground="{DynamicResource MutedTextBrush}" FontSize="12"
+-                                   VerticalAlignment="Bottom" Margin="6,0,0,1" />
++                        <TextBlock Text="小红书：图图bigeartara" Foreground="{DynamicResource MutedTextBrush}" FontSize="12"
++                                   VerticalAlignment="Bottom" Margin="10,0,0,1" />
+                     </StackPanel>
+                 </StackPanel>
+ 
+-                <Border DockPanel.Dock="Right" CornerRadius="10" Padding="10,6" VerticalAlignment="Center" MaxWidth="240">
++                <Border DockPanel.Dock="Right" CornerRadius="10" Padding="10,6" VerticalAlignment="Center" MaxWidth="202">
+                     <Border.Style>
+                         <Style TargetType="Border">
+                             <Setter Property="Background" Value="{DynamicResource ErrorBackgroundBrush}" />
+@@ -102,7 +102,7 @@
+                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,12,0">
+                     <TextBlock Text="&#xE722;" FontFamily="{StaticResource IconFont}" FontSize="15"
+                                Foreground="{DynamicResource MutedTextBrush}" VerticalAlignment="Center" Margin="0,0,8,0" />
+-                    <ComboBox Width="220" Margin="0" Style="{StaticResource DarkComboBox}"
++                    <ComboBox Width="195" Margin="0" Style="{StaticResource DarkComboBox}"
+                               WindowChrome.IsHitTestVisibleInChrome="True"
+                               ItemsSource="{Binding Sources.Items}"
+                               SelectedItem="{Binding Sources.SelectedItem}"
 @@ -526,8 +526,11 @@
                                  <DockPanel>
                                      <Button DockPanel.Dock="Right" Content="&#xE8A7;" Style="{StaticResource IconButton}"
                                              ToolTip="{loc:T Ui.GitHub}" Command="{Binding OpenRepositoryCommand}" />
 -                                    <TextBlock Text="{Binding AppVersion}" Foreground="{DynamicResource MutedTextBrush}"
 -                                               FontSize="12" VerticalAlignment="Center" Margin="4,0,0,0" />
-+                                    <StackPanel VerticalAlignment="Center" Margin="4,0,0,0">
-+                                        <TextBlock Text="{Binding AppVersion}" FontSize="12" Foreground="{DynamicResource MutedTextBrush}" />
-+                                        <TextBlock Text="小红书：图图bigeartara" FontSize="12" Margin="0,2,0,0"
++                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="4,0,0,0">
++                                        <TextBlock Text="{Binding AppVersion}" FontSize="11" VerticalAlignment="Center" Foreground="{DynamicResource MutedTextBrush}" />
++                                        <TextBlock Text="小红书：图图bigeartara" FontSize="11" VerticalAlignment="Center" Margin="8,0,0,0"
 +                                                   Foreground="{DynamicResource TextBrush}" TextTrimming="CharacterEllipsis" />
 +                                    </StackPanel>
                                  </DockPanel>

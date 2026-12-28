@@ -5,6 +5,10 @@ cd "$(dirname "$0")"
 root="$PWD"
 pin=1c4faacedbb695b5120502fa965aff3370587444
 src="$root/.ninjacam/Vision"
+# Keep a previously built, watermarked checkout and any local edits intact.
+if [[ -f "$src/src/Vision.Desktop.Core/Video/NinjaCamWatermark.cs" ]]; then
+  src="$root/.ninjacam/Vision-ui"
+fi
 die() { echo "$*" >&2; exit 1; }
 case "$(uname -s)" in
   Darwin)
@@ -21,8 +25,13 @@ command -v dotnet >/dev/null || die '请先安装 .NET 10 SDK（10.0.403 或更�
 if [[ ! -d "$src/.git" ]]; then
   [[ ! -e "$src" ]] || die "已有同名目录，保留原文件。请换到新目录重试。"
   mkdir -p "$root/.ninjacam"
-  echo '正在获取 Vision v3.1.0 源码和模型…'
-  git -c core.autocrlf=false clone --depth 1 --branch v3.1.0 https://github.com/adamosmanski/Vision.git "$src"
+  old="$root/.ninjacam/Vision"
+  if [[ "$src" != "$old" && -d "$old/.git" && "$(git -C "$old" rev-parse HEAD)" == "$pin" ]]; then
+    git -c core.autocrlf=false clone --no-local --depth 1 --branch v3.1.0 "$old" "$src"
+  else
+    echo '正在获取 Vision v3.1.0 源码和模型…'
+    git -c core.autocrlf=false clone --depth 1 --branch v3.1.0 https://github.com/adamosmanski/Vision.git "$src"
+  fi
 fi
 cd "$src"
 [[ "$(git rev-parse HEAD)" == "$pin" ]] || die '上游版本不符，已停止。请检查 v3.1.0。'

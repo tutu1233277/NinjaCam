@@ -6,7 +6,7 @@
 
 **小红书：图图bigeartara** · [支持图图](SUPPORT.md)
 
-本版会在预览和虚拟摄像头输出的右下角叠加「小红书：图图bigeartara」水印。会议中选用 NinjaCam 输出时，其他参会者也会看到。旧版用户请先退出应用，在新版项目目录运行 `bash start.sh` 重新构建。
+「小红书：图图bigeartara」显示在 NinjaCam 窗口标题和设置区的应用名称旁。预览与虚拟摄像头输出不叠加水印。点击「设置」里的「支持图图」可以查看微信收款码，支持完全自愿。旧版用户请退出应用，在新版项目目录运行 `bash start.sh` 重新构建。
 
 ## 先拍出第一条
 
@@ -53,6 +53,8 @@ bash start.sh
 
 安装 [Git for Windows](https://git-scm.com/download/win) 和 [.NET 10 SDK x64](https://dotnet.microsoft.com/download/dotnet/10.0)（10.0.403 或更高的 10.0.x 版本）。在项目目录打开 **Git Bash**，运行 `bash start.sh`。生成的程序在 `.ninjacam/Vision/artifacts/NinjaCam/Vision.exe`。尚未在 Windows 实机验证。
 
+如果你之前运行过带画面水印的版本，启动脚本会在 `.ninjacam/Vision-ui` 重新构建并打开新版。原目录会保留，应用位置以终端输出为准。
+
 ## 会议里怎么用
 
 - **Mac** 需要安装 [OBS Studio](https://obsproject.com/) 30 或更高版本，启动一次并按系统提示批准相机扩展。重启 NinjaCam，在会议软件的视频设置中选择 **OBS Virtual Camera**。使用此方式时不要在 OBS 里同时启动虚拟摄像头。
@@ -71,6 +73,6 @@ bash start.sh
 
 ## 源码和许可
 
-本仓库用 [ninja.patch](ninja.patch) 记录 2026-12-23 的双特效修改，用 [creator.patch](creator.patch) 记录 2026-12-29 的水印、界面署名和项目链接调整。构建时获取上游 [固定提交](https://github.com/adamosmanski/Vision/commit/1c4faacedbb695b5120502fa965aff3370587444)，核对提交号后在项目目录内应用补丁。生成的源代码可在 `.ninjacam/Vision` 检查。项目独立保存 NinjaCam 设置，默认不启动手机接收服务，保留桌面摄像头工作流。上游的手机配对入口不适用于本版。
+本仓库用 [ninja.patch](ninja.patch) 记录 2026-12-23 的双特效修改，用 [creator.patch](creator.patch) 记录 2026-12-29 的界面署名、微信支持页和项目链接调整。构建时获取上游 [固定提交](https://github.com/adamosmanski/Vision/commit/1c4faacedbb695b5120502fa965aff3370587444)，核对提交号后在项目目录内应用补丁。生成的源代码可在 `.ninjacam/Vision` 检查。项目独立保存 NinjaCam 设置，默认不启动手机接收服务，保留桌面摄像头工作流。上游的手机配对入口不适用于本版。
 
 原项目版权归 Adam Osmański 和各贡献者所有。本改版沿用 [GPL-3.0](LICENSE)，详见[第三方组件说明](THIRD-PARTY-NOTICES.md)。本仓库不分发安装包。若再分发修改后的二进制文件，请一并提供对应完整源代码、构建说明和相关许可证。
