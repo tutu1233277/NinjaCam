@@ -2,19 +2,15 @@
 
 NinjaCam 是一款会议特效工具。开启手势触发、选好剪刀手后，比个 ✌️ 就能从画面里消失，放下手再比一次就能回来。
 
-按 **1** 选择红眼乌鸦分身，按 **2** 切换到绿色代码雨。也可以按 **T** 消失或回来。
+按 **1** 选择乌鸦分身，按 **2** 切换到绿色代码雨。也可以按 **T** 消失或回来。
 
 **小红书：图图bigeartara** · [支持图图](SUPPORT.md)
 
 「小红书：图图bigeartara」显示在 NinjaCam 窗口标题和设置区的应用名称旁。预览与虚拟摄像头输出不叠加水印。点击「设置」里的「支持图图」可以查看微信收款码，支持完全自愿。旧版用户请退出应用，在新版项目目录运行 `bash start.sh` 重新构建。
 
-## 红眼乌鸦分身
+## 乌鸦分身
 
-选择图片背景，按 **1** 选乌鸦分身。在「特效」里打开「使用手势触发」，选择剪刀手，面向摄像头比 ✌️ 约半秒，手放在脸旁，别挡住眼睛。双眼先亮红光，约 0.7 秒后乌鸦飞散。放下手，等动画结束再比一次就能回来。也可以按 **T** 触发。
-
-- 红光只在乌鸦分身消失时出现。回场和代码雨保持原效果。
-- 首次构建会从 OpenCV Zoo 下载约 225 KB 的 [YuNet 眼部定位模型](https://github.com/opencv/opencv_zoo/tree/48b10fa505aeb51fbd127fc60a5c660040e823b7/models/face_detection_yunet)，校验通过后嵌入程序。识别在本机完成，无需上传视频。
-- 启动脚本提示下载失败时，可先用普通乌鸦分身，联网后重跑 `bash start.sh`。如果没有红光，请保持正脸、光线充足，避免镜片反光和手部遮挡，再按 **T** 测试。未能定位双眼时会保留普通乌鸦效果。
+选择图片背景，按 **1** 选乌鸦分身。在「特效」里打开「使用手势触发」，选择剪刀手。比 ✌️ 保持约半秒，识别成功后直接化作乌鸦飞散。放下手，等动画结束再比一次就能回来。也可以按 **T** 触发。
 
 ## 先拍出第一条
 
@@ -69,7 +65,7 @@ bash start.sh
 
 安装 [Git for Windows](https://git-scm.com/download/win) 和 [.NET 10 SDK x64](https://dotnet.microsoft.com/download/dotnet/10.0)（10.0.403 或更高的 10.0.x 版本）。在项目目录打开 **Git Bash**，运行 `bash start.sh`。生成的程序在 `.ninjacam/Vision/artifacts/NinjaCam/Vision.exe`。尚未在 Windows 实机验证。
 
-如果你之前运行过带画面水印的版本，启动脚本会在 `.ninjacam/Vision-ui` 重新构建并打开新版。原目录会保留，应用位置以终端输出为准。
+从旧版升级时，启动脚本可能会在 `.ninjacam/Vision-ui` 或 `.ninjacam/Vision-crows` 重新构建并打开新版。原目录会保留，应用位置以终端输出为准。
 
 ## 会议里怎么用
 
@@ -89,8 +85,8 @@ bash start.sh
 
 ## 源码和许可
 
-NinjaCam 基于 [Vision 3.1.0](https://github.com/adamosmanski/Vision/tree/v3.1.0) 二次开发。乌鸦分身、代码雨、人像分割、手势识别和虚拟摄像头来自 Vision。本版新增红眼动画、中文双特效界面、数字键切换、独立设置和本机构建脚本。
+NinjaCam 基于 [Vision 3.1.0](https://github.com/adamosmanski/Vision/tree/v3.1.0) 二次开发。乌鸦分身、代码雨、人像分割、手势识别和虚拟摄像头来自 Vision。本版新增中文双特效界面、数字键切换、独立设置和本机构建脚本。
 
-本仓库用 [ninja.patch](ninja.patch) 记录 2026-12-23 的双特效修改，用 [creator.patch](creator.patch) 记录 2026-12-29 的界面署名、微信支持页和项目链接调整。2026-12-29 新增 [redeye.patch](redeye.patch)，为乌鸦分身添加双眼定位和红光动画。2026-12-29 的 [languages.patch](languages.patch) 将界面语言精简为简体中文和英语。2026-12-29 的 [cartoon.patch](cartoon.patch) 更新了桌面端的主题和特效插画。构建时获取上游 [固定提交](https://github.com/adamosmanski/Vision/commit/1c4faacedbb695b5120502fa965aff3370587444)，核对提交号后在项目目录内应用补丁。生成的源代码可在 `.ninjacam/Vision` 检查。项目独立保存 NinjaCam 设置，默认不启动手机接收服务，保留桌面摄像头工作流。上游的手机配对入口不适用于本版。
+本仓库用 [ninja.patch](ninja.patch) 记录 2026-12-23 的双特效修改，用 [creator.patch](creator.patch) 记录 2026-12-29 的界面署名、微信支持页和项目链接调整。2026-12-29 的 [languages.patch](languages.patch) 将界面语言精简为简体中文和英语。2026-12-29 的 [cartoon.patch](cartoon.patch) 更新了桌面端的主题和特效插画。构建时获取上游 [固定提交](https://github.com/adamosmanski/Vision/commit/1c4faacedbb695b5120502fa965aff3370587444)，核对提交号后在项目目录内应用补丁。生成的源代码可在 `.ninjacam/Vision` 检查。项目独立保存 NinjaCam 设置，默认不启动手机接收服务，保留桌面摄像头工作流。上游的手机配对入口不适用于本版。
 
 原项目版权归 Adam Osmański 和各贡献者所有。本改版沿用 [GPL-3.0](LICENSE)，详见[第三方组件说明](THIRD-PARTY-NOTICES.md)。本仓库不分发安装包。若再分发修改后的二进制文件，请一并提供对应完整源代码、构建说明和相关许可证。

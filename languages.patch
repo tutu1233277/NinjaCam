@@ -74,7 +74,7 @@ index 0d3b195..c0b3313 100644
          {
              if (value < 0 || value >= LanguageCodes.Length || LanguageCodes[value] == _settings.Language) return;
 diff --git a/src/Vision.Desktop.Core/Vision.Desktop.Core.csproj b/src/Vision.Desktop.Core/Vision.Desktop.Core.csproj
-index c7aa82b..9cf4abc 100644
+index bfea786..9cd36e2 100644
 --- a/src/Vision.Desktop.Core/Vision.Desktop.Core.csproj
 +++ b/src/Vision.Desktop.Core/Vision.Desktop.Core.csproj
 @@ -7,6 +7,12 @@
