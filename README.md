@@ -1,12 +1,20 @@
 # NinjaCam · 会议消失术
 
-按 **1** 化作乌鸦，按 **2** 切到绿色代码雨。选好后按 **T** 消失，再按一次回来。
+按 **1** 选择红眼乌鸦分身，按 **2** 切到绿色代码雨。选好后按 **T** 消失，再按一次回来。
 
 这是我为视频教程整理的 [Vision 3.1.0](https://github.com/adamosmanski/Vision/tree/v3.1.0) 双特效改版。原作由 Adam Osmański 和贡献者开发。两种特效、人像分割、手势识别与虚拟摄像头技术均来自 Vision。本项目提供中文双特效界面、数字键切换、独立设置和本机构建脚本。
 
 **小红书：图图bigeartara** · [支持图图](SUPPORT.md)
 
 「小红书：图图bigeartara」显示在 NinjaCam 窗口标题和设置区的应用名称旁。预览与虚拟摄像头输出不叠加水印。点击「设置」里的「支持图图」可以查看微信收款码，支持完全自愿。旧版用户请退出应用，在新版项目目录运行 `bash start.sh` 重新构建。
+
+## 红眼乌鸦分身
+
+选择图片背景，按 **1** 选乌鸦分身。在「特效」里打开「使用手势触发」，选择剪刀手，面向摄像头比 ✌️ 约半秒，手放在脸旁，别挡住眼睛。双眼先亮红光，约 0.7 秒后乌鸦飞散。放下手，等动画结束再比一次就能回来。也可以按 **T** 触发。
+
+- 红光只在乌鸦分身消失时出现。回场和代码雨保持原效果。
+- 首次构建会从 OpenCV Zoo 下载约 225 KB 的 [YuNet 眼部定位模型](https://github.com/opencv/opencv_zoo/tree/48b10fa505aeb51fbd127fc60a5c660040e823b7/models/face_detection_yunet)，校验通过后嵌入程序。识别在本机完成，无需上传视频。
+- 启动脚本提示下载失败时，可先用普通乌鸦分身，联网后重跑 `bash start.sh`。如果没有红光，请保持正脸、光线充足，避免镜片反光和手部遮挡，再按 **T** 测试。未能定位双眼时会保留普通乌鸦效果。
 
 ## 先拍出第一条
 
@@ -73,6 +81,6 @@ bash start.sh
 
 ## 源码和许可
 
-本仓库用 [ninja.patch](ninja.patch) 记录 2026-12-23 的双特效修改，用 [creator.patch](creator.patch) 记录 2026-12-29 的界面署名、微信支持页和项目链接调整。构建时获取上游 [固定提交](https://github.com/adamosmanski/Vision/commit/1c4faacedbb695b5120502fa965aff3370587444)，核对提交号后在项目目录内应用补丁。生成的源代码可在 `.ninjacam/Vision` 检查。项目独立保存 NinjaCam 设置，默认不启动手机接收服务，保留桌面摄像头工作流。上游的手机配对入口不适用于本版。
+本仓库用 [ninja.patch](ninja.patch) 记录 2026-12-23 的双特效修改，用 [creator.patch](creator.patch) 记录 2026-12-29 的界面署名、微信支持页和项目链接调整。2026-12-29 新增 [redeye.patch](redeye.patch)，为乌鸦分身添加双眼定位和红光动画。构建时获取上游 [固定提交](https://github.com/adamosmanski/Vision/commit/1c4faacedbb695b5120502fa965aff3370587444)，核对提交号后在项目目录内应用补丁。生成的源代码可在 `.ninjacam/Vision` 检查。项目独立保存 NinjaCam 设置，默认不启动手机接收服务，保留桌面摄像头工作流。上游的手机配对入口不适用于本版。
 
 原项目版权归 Adam Osmański 和各贡献者所有。本改版沿用 [GPL-3.0](LICENSE)，详见[第三方组件说明](THIRD-PARTY-NOTICES.md)。本仓库不分发安装包。若再分发修改后的二进制文件，请一并提供对应完整源代码、构建说明和相关许可证。
