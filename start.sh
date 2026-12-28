@@ -37,8 +37,13 @@ cd "$src"
 [[ "$(git rev-parse HEAD)" == "$pin" ]] || die '上游版本不符，已停止。请检查 v3.1.0。'
 brand="$root/creator.patch"
 [[ -f "$brand" ]] || die '缺少 creator.patch，请下载完整项目后重试。'
+ui="$root/cartoon.patch"
+[[ -f "$ui" ]] || die '缺少 cartoon.patch，请下载完整项目后重试。'
 changed=0
-if git apply --check --reverse "$brand" 2>/dev/null; then
+# The new header replaces some of the old branding patch's lines.
+if git apply --check --reverse "$ui" 2>/dev/null; then
+  echo 'NinjaCam 卡通界面已就绪。'
+elif git apply --check --reverse "$brand" 2>/dev/null; then
   echo 'NinjaCam 图图版已就绪。'
 else
   if git apply --check --reverse "$root/ninja.patch" 2>/dev/null; then
@@ -64,6 +69,12 @@ languages="$root/languages.patch"
 if ! git apply --check --reverse "$languages" 2>/dev/null; then
   git apply --check "$languages" || die '语言补丁与本地源码不匹配，请在新目录解压完整项目再试。'
   git apply "$languages"
+  changed=1
+fi
+
+if ! git apply --check --reverse "$ui" 2>/dev/null; then
+  git apply --check "$ui" || die '界面补丁和现有源码不匹配，请在新目录解压完整项目再试。'
+  git apply "$ui"
   changed=1
 fi
 
@@ -96,7 +107,7 @@ elif [[ ! -e "$model" ]]; then
   trap - EXIT
 fi
 dotnet --version || die '请安装 .NET 10 SDK 10.0.403 或更高的 10.0.x 版本。'
-if [[ "$changed" == 1 || "$languages" -nt "$app" || "$eyes" -nt "$app" || "$model" -nt "$app" || ! -e "$app" || "$brand" -nt "$app" || "$root/ninja.patch" -nt "$app" || "${1:-}" == --build-only ]]; then
+if [[ "$changed" == 1 || "$ui" -nt "$app" || "$languages" -nt "$app" || "$eyes" -nt "$app" || "$model" -nt "$app" || ! -e "$app" || "$brand" -nt "$app" || "$root/ninja.patch" -nt "$app" || "${1:-}" == --build-only ]]; then
   echo '正在本机构建 NinjaCam。首次运行需要从 NuGet 下载依赖。'
   if [[ $platform == mac ]]; then
     bash installer/macos/build-app.sh
