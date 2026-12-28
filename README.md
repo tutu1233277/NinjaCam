@@ -4,6 +4,10 @@
 
 这是我为视频教程整理的 [Vision 3.1.0](https://github.com/adamosmanski/Vision/tree/v3.1.0) 双特效改版。原作由 Adam Osmański 和贡献者开发。两种特效、人像分割、手势识别与虚拟摄像头技术均来自 Vision。本项目提供中文双特效界面、数字键切换、独立设置和本机构建脚本。
 
+**小红书：图图bigeartara** · [支持图图](SUPPORT.md)
+
+本版会在预览和虚拟摄像头输出的右下角叠加「小红书：图图bigeartara」水印。会议中选用 NinjaCam 输出时，其他参会者也会看到。旧版用户请先退出应用，在新版项目目录运行 `bash start.sh` 重新构建。
+
 ## 先拍出第一条
 
 1. 按下方步骤启动。点「视频源」，选择电脑摄像头，按系统提示允许访问。
@@ -67,6 +71,6 @@ bash start.sh
 
 ## 源码和许可
 
-本仓库用 [ninja.patch](ninja.patch) 记录 2026-12-23 的修改，构建时获取上游 [固定提交](https://github.com/adamosmanski/Vision/commit/1c4faacedbb695b5120502fa965aff3370587444)，核对提交号后在项目目录内应用补丁。生成的源代码可在 `.ninjacam/Vision` 检查。项目独立保存 NinjaCam 设置，默认不启动手机接收服务，保留桌面摄像头工作流。上游的手机配对入口不适用于本版。
+本仓库用 [ninja.patch](ninja.patch) 记录 2026-12-23 的双特效修改，用 [creator.patch](creator.patch) 记录 2026-12-29 的水印、界面署名和项目链接调整。构建时获取上游 [固定提交](https://github.com/adamosmanski/Vision/commit/1c4faacedbb695b5120502fa965aff3370587444)，核对提交号后在项目目录内应用补丁。生成的源代码可在 `.ninjacam/Vision` 检查。项目独立保存 NinjaCam 设置，默认不启动手机接收服务，保留桌面摄像头工作流。上游的手机配对入口不适用于本版。
 
 原项目版权归 Adam Osmański 和各贡献者所有。本改版沿用 [GPL-3.0](LICENSE)，详见[第三方组件说明](THIRD-PARTY-NOTICES.md)。本仓库不分发安装包。若再分发修改后的二进制文件，请一并提供对应完整源代码、构建说明和相关许可证。
