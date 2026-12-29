@@ -83,10 +83,4 @@ bash start.sh
 | 下载失败 | 检查 GitHub 和 NuGet 是否可访问，保留终端报错，换新目录重试 |
 | 只想编译 | 运行 `bash start.sh --build-only`，不会启动摄像头 |
 
-## 源码和许可
-
-NinjaCam 基于 [Vision 3.1.0](https://github.com/adamosmanski/Vision/tree/v3.1.0) 二次开发。乌鸦分身、代码雨、人像分割、手势识别和虚拟摄像头来自 Vision。本版新增中文双特效界面、数字键切换、独立设置和本机构建脚本。
-
-本仓库用 [ninja.patch](ninja.patch) 记录 2026-12-23 的双特效修改，用 [creator.patch](creator.patch) 记录 2026-12-29 的界面署名、微信支持页和项目链接调整。2026-12-29 的 [languages.patch](languages.patch) 将界面语言精简为简体中文和英语。2026-12-29 的 [cartoon.patch](cartoon.patch) 更新了桌面端的主题和特效插画。构建时获取上游 [固定提交](https://github.com/adamosmanski/Vision/commit/1c4faacedbb695b5120502fa965aff3370587444)，核对提交号后在项目目录内应用补丁。生成的源代码可在 `.ninjacam/Vision` 检查。项目独立保存 NinjaCam 设置，默认不启动手机接收服务，保留桌面摄像头工作流。上游的手机配对入口不适用于本版。
-
-原项目版权归 Adam Osmański 和各贡献者所有。本改版沿用 [GPL-3.0](LICENSE)，详见[第三方组件说明](THIRD-PARTY-NOTICES.md)。本仓库不分发安装包。若再分发修改后的二进制文件，请一并提供对应完整源代码、构建说明和相关许可证。
+[GPL-3.0](LICENSE) · [项目署名与修改记录](NOTICE.md)
