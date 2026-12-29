@@ -70,7 +70,7 @@ bash start.sh
 ## 会议里怎么用
 
 - **Mac** 需要安装 [OBS Studio](https://obsproject.com/) 30 或更高版本，启动一次并按系统提示批准相机扩展。重启 NinjaCam，在会议软件的视频设置中选择 **OBS Virtual Camera**。使用此方式时不要在 OBS 里同时启动虚拟摄像头。
-- **Windows** 本项目只构建程序，不注册虚拟摄像头。如需会议输出，参考 [Vision 官方安装说明](https://github.com/adamosmanski/Vision/tree/v3.1.0) 配置 DirectShow Softcam。也可用 OBS 窗口捕获预览区域，再启用 OBS 的虚拟摄像头。
+- **Windows** 本项目只构建程序，不注册虚拟摄像头。如需会议输出，需另行配置 DirectShow Softcam。也可用 OBS 窗口捕获预览区域，再启用 OBS 的虚拟摄像头。
 - 先在会议软件的设置页检查预览，关闭会议软件自己的背景替换。飞书和腾讯会议的兼容性请以本机测试为准。
 
 ## 遇到问题
@@ -83,4 +83,4 @@ bash start.sh
 | 下载失败 | 检查 GitHub 和 NuGet 是否可访问，保留终端报错，换新目录重试 |
 | 只想编译 | 运行 `bash start.sh --build-only`，不会启动摄像头 |
 
-[GPL-3.0](LICENSE) · [项目署名与修改记录](NOTICE.md)
+本项目基于 Vision 二次开发。
