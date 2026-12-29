@@ -51,3 +51,7 @@ OBS Virtual Camera (OBS Studio, GPL-2.0, https://obsproject.com) jest instalowan
 - Softcam zawiera bibliotekę DirectShow Base Classes z Microsoft Windows Samples (licencja MIT).
 - Model Robust Video Matting jest udostępniany na licencji GPL-3.0; z tego powodu cały projekt Vision jest udostępniany na tej samej licencji.
 - Ikony Material Design Icons są używane jako wbudowane ścieżki wektorowe w `src/Vision.Desktop.Avalonia/Themes/Icons.axaml`.
+
+## Vision 3.1.0
+
+原项目版权归 Adam Osmański 和各贡献者所有。NinjaCam 于 2026-12-23 和 2026-12-29 修改了界面、快捷键、设置和构建脚本，沿用 [GPL-3.0](LICENSE)。
